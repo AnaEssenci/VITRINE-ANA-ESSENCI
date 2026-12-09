@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel | Ana Essenci</title><link rel="stylesheet" href="admin.css"></head>
+<body>
+<main class="admin-shell">
+  <section id="login-view" class="login-card">
+    <div class="admin-logo">AE</div><p class="eyebrow">Área restrita</p><h1>Bem-vinda ao painel.</h1>
+    <p>Entre com seu usuário Supabase para gerenciar o catálogo.</p>
+    <form id="login-form"><label>E-mail<input type="email" id="email" required autocomplete="email"></label><label>Senha<input type="password" id="password" required autocomplete="current-password"></label><button>Entrar</button><p id="login-message" class="message" role="alert"></p></form>
+    <a href="../">← Voltar para a vitrine</a>
+  </section>
+  <section id="dashboard-view" hidden>
+    <header class="dash-header"><div><p class="eyebrow">Ana Essenci</p><h1>Catálogo</h1></div><div><a href="../" target="_blank" rel="noopener">Ver loja ↗</a><button id="logout" type="button">Sair</button></div></header>
+    <div class="dash-grid"><aside><button class="tab is-active" data-tab="products" type="button">Produtos</button><button class="tab" data-tab="settings" type="button">Configurações</button><p class="side-note">Produtos publicados exigem revisão aprovada e imagem válida.</p></aside>
+      <section><div class="toolbar"><div><h2>Produtos</h2><p id="product-count">Carregando…</p></div><button id="new-product" type="button">+ Novo produto</button></div><div id="products-list" class="products-list"></div>
+        <form id="product-form" class="product-form" hidden>
+          <input type="hidden" id="product-id">
+          <label>Nome<input id="product-name" required maxlength="160"></label>
+          <label>Marca<select id="product-brand"><option>O Boticário</option><option>Eudora</option><option>O.U.i</option><option>Natura</option><option>Avon</option></select></label>
+          <label>Categoria<select id="product-category"><option value="feminino">Feminino</option><option value="masculino">Masculino</option><option value="unissex">Unissex</option><option value="kit">Kit para presente</option></select></label>
+          <label>Linha<input id="product-line" maxlength="120"></label><label>Volume<input id="product-volume" maxlength="80"></label><label>Preço<input id="product-price" type="number" min="0" step="0.01"></label>
+          <label>Família olfativa<input id="product-family" maxlength="160"></label><label>Descrição<textarea id="product-description" rows="3" maxlength="2000"></textarea></label>
+          <label>Notas de topo<input id="product-notes-top" maxlength="500"></label><label>Notas de coração<input id="product-notes-heart" maxlength="500"></label><label>Notas de fundo<input id="product-notes-base" maxlength="500"></label>
+          <label>Imagem principal (URL ou caminho)<input id="product-image" type="url" placeholder="https://... ou assets/..." inputmode="url"></label>
+          <label>Imagens secundárias (uma URL/caminho por linha)<textarea id="product-images" rows="3"></textarea></label>
+          <label>Enviar imagens para o Storage<input id="product-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>
+          <label class="check"><input id="product-available" type="checkbox"> Disponível</label><label>Status de revisão<select id="product-review-status"><option value="pending">Pendente</option><option value="approved">Aprovado</option><option value="rejected">Rejeitado</option></select></label><label class="check"><input id="product-published" type="checkbox"> Publicar na vitrine</label>
+          <div class="form-actions"><button type="button" id="cancel-form">Cancelar</button><button>Salvar produto</button></div><p class="message" id="form-message" role="alert"></p>
+        </form>
+      </section>
+    </div>
+  </section>
+</main><script type="module" src="admin.js"></script>
+</body></html>

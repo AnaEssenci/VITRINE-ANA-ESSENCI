@@ -1,0 +1,5 @@
+{
+  "desktop": { "path": "assets/images/banners/desktop/banner-desktop.jpg", "width": 1920, "height": 480, "video_mp4": null, "video_webm": null },
+  "mobile": { "path": "assets/images/banners/mobile/banner-mobile.jpg", "width": 800, "height": 820, "video_mp4": null, "video_webm": null },
+  "fallback": "christmas-gradient"
+}
