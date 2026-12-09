@@ -49,6 +49,6 @@ Produtos sem imagem usam `assets/images/placeholder.svg`. Imagens carregadas nos
 
 ## Publicação
 
-Publique o conteúdo desta pasta em uma branch `gh-pages` ou configure GitHub Pages para a raiz do projeto. Antes da publicação, substitua `SEU-DOMINIO.com` em `sitemap.xml` e `robots.txt` pelo domínio real. Nenhum domínio definitivo é definido neste repositório.
+Publique o conteúdo desta pasta em uma branch `gh-pages` ou configure GitHub Pages para a raiz do projeto. O domínio oficial configurado é `anaessenci.com.br`, definido também no arquivo `CNAME`.
 
 Pedidos permanecem exclusivamente pelo WhatsApp. Preços, descrições, volumetrias, famílias olfativas e disponibilidade devem ser preenchidos somente após conferência comercial.
