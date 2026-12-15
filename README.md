@@ -4,9 +4,9 @@ Vitrine estática em HTML5, CSS3 e JavaScript, compatível com GitHub Pages e do
 
 ## Estado atual
 
-- 246 produtos identificados nas pastas de perfumes.
-- 209 produtos com imagens e 37 sem imagens.
-- 598 arquivos de imagem no projeto, aproximadamente 37,3 MB (586 imagens de produtos e 12 assets de interface).
+- 427 produtos identificados nas pastas de `perfumes/` e `kits/`.
+- 390 perfumes e 37 kits; todos os 427 registros possuem fotografias no snapshot atual.
+- 1.144 fotografias de produtos, aproximadamente 85,26 MB; o inventário inclui os arquivos locais não rastreados preservados durante a auditoria.
 - Produtos incompletos permanecem com `published: false`, `review_status: pending` e `developmentOnly: true` no catálogo local.
 - O catálogo público em `assets/data/catalog.json` continua separado e não publica automaticamente itens ainda não revisados.
 - Não há vídeos no acervo atual; `assets/data/banners.json` já reserva campos opcionais para MP4/WebM.
@@ -17,7 +17,7 @@ Para regenerar o catálogo local:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-catalog.ps1
 ```
 
-O importador reconhece produtos em estruturas `categoria/marca/produto` e `categoria/marca/linha/produto`, preserva dados já preenchidos quando consegue associá-los por imagem e não inventa dados comerciais.
+O importador reconhece produtos em estruturas `categoria/marca/produto`, `categoria/marca/linha/produto` e kits em `kits/genero/produto`, preserva dados já preenchidos quando consegue associá-los por imagem e não inventa dados comerciais.
 
 ## Desenvolvimento local
 

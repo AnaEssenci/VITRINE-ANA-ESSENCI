@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /docs/auditoria/
 Sitemap: https://anaessenci.com.br/sitemap.xml
