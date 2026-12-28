@@ -1,14 +1,14 @@
-import { STORE, formatMoney, whatsappUrl, isCatalogPreview } from './store-config.js';
-import { addToCart, cartCount, getCart, getFavorites, removeFromCart, toggleFavorite, updateCartQuantity } from './storefront-state.js';
-import { icon } from './icons.js';
-import { OLFACTORY_PROFILES, enrichOlfactoryProduct, olfactoryProfileCounts } from './olfactory.js';
-import { selectFeaturedProducts, featuredImage, featuredPrice, canBuyFeatured, validPrice } from './featured-products.js';
+import { STORE, formatMoney, whatsappUrl, isCatalogPreview } from './store-config.js?v=ae-20261228-02';
+import { addToCart, cartCount, getCart, getFavorites, removeFromCart, toggleFavorite, updateCartQuantity } from './storefront-state.js?v=ae-20261228-02';
+import { icon } from './icons.js?v=ae-20261228-02';
+import { OLFACTORY_PROFILES, enrichOlfactoryProduct, olfactoryProfileCounts } from './olfactory.js?v=ae-20261228-02';
+import { selectFeaturedProducts, featuredImage, featuredPrice, canBuyFeatured, validPrice } from './featured-products.js?v=ae-20261228-02';
 
 const ROOT = document.body.dataset.root || './';
 const LOCAL_PREVIEW = isCatalogPreview(location.hostname);
 let supabaseModulePromise;
 const resolveAssetUrl = (value, root = './') => { if (!value) return ''; if (/^(https?:|data:|blob:)/i.test(value)) return value; return new URL(`${root.replace(/\/?$/, '/')}${String(value).replace(/^\/+/, '')}`, document.baseURI).href; };
-const getSupabaseModule = () => { if (!supabaseModulePromise) supabaseModulePromise = import('./supabase-client.js'); return supabaseModulePromise; };
+const getSupabaseModule = () => { if (!supabaseModulePromise) supabaseModulePromise = import('./supabase-client.js?v=ae-20261228-02'); return supabaseModulePromise; };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const path = file => `${ROOT}${file}`;

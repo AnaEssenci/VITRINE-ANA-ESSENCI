@@ -1,7 +1,7 @@
-import { STORE, formatMoney, whatsappUrl, isCatalogPreview } from './store-config.js';
-import { addToCart, getFavorites, toggleFavorite } from './storefront-state.js';
-import { icon } from './icons.js';
-import { enrichOlfactoryProduct } from './olfactory.js';
+import { STORE, formatMoney, whatsappUrl, isCatalogPreview } from './store-config.js?v=ae-20261228-02';
+import { addToCart, getFavorites, toggleFavorite } from './storefront-state.js?v=ae-20261228-02';
+import { icon } from './icons.js?v=ae-20261228-02';
+import { enrichOlfactoryProduct } from './olfactory.js?v=ae-20261228-02';
 
 const ROOT = document.body.dataset.root || './';
 const LOCAL_PREVIEW = isCatalogPreview(location.hostname);
@@ -29,5 +29,5 @@ function render(product, all) {
 
 function unavailable(message = 'Produto em revisão') { const root = $('[data-product-detail]'); root.replaceChildren(Object.assign(document.createElement('h1'), { textContent: message }), Object.assign(document.createElement('p'), { textContent: 'Este item ainda não está publicado no catálogo público.' })); }
 
-async function loadProduct() { if (LOCAL_PREVIEW) { const response = await fetch(path('assets/data/catalog.local.json'), { cache: 'no-store' }); if (!response.ok) throw new Error('Catálogo local indisponível'); const products = (await response.json()).map(enrichOlfactoryProduct); const product = products.find(item => item.developmentOnly === true && item.id === id); if (!product) return unavailable(); render(product, products.filter(item => item.developmentOnly === true)); return; } const { supabase, normalizePublicProduct } = await import('./supabase-client.js'); const { data, error } = await supabase.from('products').select('*').eq('slug', id).eq('published', true).eq('review_status', 'approved').maybeSingle(); if (error || !data) return unavailable(); const result = await supabase.from('products').select('*').eq('published', true).eq('review_status', 'approved'); if (result.error) return unavailable(); render(normalizePublicProduct(data), (result.data || []).map(normalizePublicProduct)); }
+async function loadProduct() { if (LOCAL_PREVIEW) { const response = await fetch(path('assets/data/catalog.local.json'), { cache: 'no-store' }); if (!response.ok) throw new Error('Catálogo local indisponível'); const products = (await response.json()).map(enrichOlfactoryProduct); const product = products.find(item => item.developmentOnly === true && item.id === id); if (!product) return unavailable(); render(product, products.filter(item => item.developmentOnly === true)); return; } const { supabase, normalizePublicProduct } = await import('./supabase-client.js?v=ae-20261228-02'); const { data, error } = await supabase.from('products').select('*').eq('slug', id).eq('published', true).eq('review_status', 'approved').maybeSingle(); if (error || !data) return unavailable(); const result = await supabase.from('products').select('*').eq('published', true).eq('review_status', 'approved'); if (result.error) return unavailable(); render(normalizePublicProduct(data), (result.data || []).map(normalizePublicProduct)); }
 loadProduct().catch(() => unavailable('Não foi possível carregar o produto'));
