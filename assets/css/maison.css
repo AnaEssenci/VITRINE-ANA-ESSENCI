@@ -325,3 +325,115 @@ body[data-root] .maison-static .policy-warning{padding:16px;background:#f8f4ee;b
 @media(min-width:981px) and (max-width:1150px){body[data-root] .header__inner{width:calc(100% - 30px);grid-template-columns:112px minmax(0,1fr) auto auto;gap:9px}body[data-root] .brand__logo{width:108px;height:72px}body[data-root] .main-nav{gap:10px}body[data-root] .header-actions{gap:0}}
 
 body[data-root] .brand__logo,body[data-root] .ae-mobile-nav__head img,body[data-root] .maison-footer .ae-footer__brand img{mix-blend-mode:normal}
+
+/* Coleção editorial — evolução da Maison. */
+body[data-root] .brand__picture{display:block}
+@media(min-width:981px){
+ body[data-root] .header__inner{grid-template-columns:clamp(151px,17vw,242px) minmax(0,1fr) auto auto;gap:clamp(9px,1vw,18px)}
+ body[data-root] .brand__logo{width:clamp(151px,17vw,242px);height:76px;object-fit:contain;object-position:center}
+ body[data-root] .main-nav{gap:clamp(9px,1.2vw,20px)}
+ body[data-root] .maison-footer .ae-footer__brand img{width:min(100%,250px);aspect-ratio:3;object-fit:contain;height:auto}
+}
+body[data-page="home"] .maison-gallery{background:#f8f4ee;padding:clamp(32px,5vw,68px) 0;scroll-margin-top:16px}
+.maison-gallery__intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;align-items:center;margin-bottom:32px}
+.maison-gallery__intro h2{font:500 clamp(48px,6.3vw,92px)/.83 var(--maison-serif);letter-spacing:-.055em;margin:0;max-width:590px}
+.maison-gallery__intro h2 em{font-weight:400;color:#906d48}
+.maison-gallery__intro p{font-size:14px;color:#6d6156;margin:19px 0 14px}
+.maison-gallery__campaign{position:relative;isolation:isolate;min-height:235px;background:#d9b4a6;overflow:hidden;color:#fff;display:flex;align-items:flex-end;padding:24px;text-decoration:none}
+.maison-gallery__texture{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.86)}
+.maison-gallery__campaign:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#3b261fe0,transparent 78%)}
+.maison-gallery__campaign>div{max-width:60%;color:white;display:grid;gap:6px}
+.maison-gallery__campaign strong{font:500 clamp(32px,3.5vw,50px)/.91 var(--maison-serif);letter-spacing:-.022em}
+.maison-gallery__campaign span{font-size:11px;font-weight:650}
+.maison-gallery__flacon{position:absolute;right:7%;bottom:5%;width:39%;height:91%;object-fit:contain;filter:drop-shadow(4px 10px 14px #39221c66);z-index:-1;transition:transform .45s}
+.maison-gallery__campaign:hover .maison-gallery__flacon{transform:translateY(-3px) scale(1.035)}
+body[data-page="home"] .maison-gallery .featured-toolbar{margin:0 0 14px;border-bottom:1px solid #d8cbb9}
+body[data-page="home"] .maison-gallery .featured-rail{--featured-gap:15px}
+body[data-page="home"] .maison-gallery .featured-rail .featured-card{flex-basis:calc((100% - 45px)/4);min-width:0;background:transparent}
+body[data-page="home"] .maison-gallery .featured-card__media{aspect-ratio:4/4.6}
+body[data-page="home"] .maison-gallery .featured-card__photo img.featured-card__cutout{height:82%;max-width:81%;object-fit:contain}
+body[data-page="home"] .maison-gallery .featured-card__body{padding:14px 3px 9px;gap:8px}
+body[data-page="home"] .maison-gallery .featured-card h3{font-size:clamp(23px,2vw,32px)}
+body[data-page="home"] .maison-gallery .product-card__actions .button{background:transparent;color:#211b15;min-height:41px;border-color:#c9b9a3}
+body[data-root] .fragrance-tile .product-card__media,body[data-page="home"] .fragrance-tile .featured-card__media{background:radial-gradient(ellipse at 46% 28%,#fff9 0%,transparent 58%),linear-gradient(152deg,var(--fragrance-light),var(--fragrance-mid))}
+body[data-root] .fragrance-tile .product-card__media:after{content:"";position:absolute;left:16%;right:16%;bottom:8%;height:10%;background:var(--fragrance-deep);opacity:.15;filter:blur(14px);border-radius:50%;pointer-events:none}
+body[data-root] .fragrance-tile .atelier-card-photo img.fragrance-cutout,body[data-root] .fragrance-tile .featured-card__photo img.featured-card__cutout{height:83%;width:78%;object-fit:contain;filter:drop-shadow(4px 12px 10px #25190c25);position:relative;z-index:1}
+body[data-root] .fragrance-tile .product-card__favorite{z-index:2}
+body[data-root] .atelier-catalog__results .product-card{border:0;background:transparent;box-shadow:none}
+body[data-root] .atelier-catalog__results .product-card__media{aspect-ratio:4/4.6;border:0;background:#f8f5ef}
+body[data-root] .atelier-catalog__results .fragrance-tile .product-card__media{background:radial-gradient(ellipse at 46% 28%,#fff9 0%,transparent 58%),linear-gradient(152deg,var(--fragrance-light),var(--fragrance-mid))}
+body[data-root] .atelier-catalog__results .product-card__media .atelier-card-photo img:not(.fragrance-cutout){mix-blend-mode:multiply;width:91%;height:91%}
+body[data-root] .atelier-catalog__results .product-card__body{padding:12px 2px 18px}
+body[data-root] .atelier-catalog__results .product-card__actions .button--light{background:transparent}
+body[data-root] .atelier-catalog__results .catalog-grid{gap:22px 14px}
+/* Página individual: palco colorido, informações claras e navegação entre produtos. */
+body[data-root] .maison-product .fragrance-detail{gap:0;grid-template-columns:minmax(0,1.2fr) minmax(310px,1fr);align-items:stretch;background:#faf7f1;border:1px solid #e8e0d5}
+.fragrance-detail__visual{min-width:0;padding:14px;background:#f2ece2;display:flex;flex-direction:column;gap:10px}
+.fragrance-stage{min-width:0;position:relative;isolation:isolate;overflow:hidden;background:#fff;height:clamp(390px,42vw,580px);display:grid;place-items:center}
+.fragrance-stage.is-cutout{background:radial-gradient(ellipse at 44% 28%,#fff8 0%,transparent 60%),linear-gradient(152deg,var(--fragrance-light) 5%,var(--fragrance-mid) 100%)}
+.fragrance-stage.is-cutout:before{content:"";position:absolute;inset:0 0 0 0;pointer-events:none;background:linear-gradient(0deg,#0001,transparent 28%);z-index:-1}
+.fragrance-stage.is-cutout:after{content:"";position:absolute;left:20%;right:20%;bottom:9%;height:10%;background:var(--fragrance-deep);filter:blur(23px);opacity:.27;border-radius:50%;z-index:-1}
+.fragrance-stage__frame{display:flex;justify-content:center;align-items:center;width:100%;height:100%;min-width:0;min-height:0;padding:18px}
+body[data-root] .maison-product .fragrance-stage .product-detail__image{height:100%;max-height:100%;width:100%;object-fit:contain;border:0;background:transparent;filter:none}
+body[data-root] .maison-product .fragrance-stage.is-cutout .product-detail__image{height:87%;width:85%;filter:drop-shadow(6px 14px 13px #35261c36);animation:fragrance-arrive .5s ease both}
+@keyframes fragrance-arrive{from{opacity:.3;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+.fragrance-stage__count{position:absolute;right:12px;bottom:12px;background:#fffdf4cf;border:1px solid #fff8;font-size:11px;font-weight:700;color:#30251c;padding:5px 9px;line-height:1.3}
+body[data-root] .maison-product .fragrance-detail__photos{margin:0;padding:0;gap:6px;scrollbar-width:thin;flex-wrap:nowrap}
+body[data-root] .maison-product .fragrance-detail__photos .product-detail__thumb{width:67px;height:67px;flex:0 0 67px;background:white;padding:3px;min-width:0;border:1px solid #d9cbb9}
+body[data-root] .maison-product .fragrance-detail__photos .product-detail__thumb[aria-pressed="true"]{border:2px solid var(--fragrance-deep)}
+body[data-root] .maison-product .fragrance-info{border:0;background:#faf7f1;padding:clamp(24px,4vw,62px) clamp(20px,4.3vw,66px);gap:13px;align-content:center;min-width:0}
+body[data-root] .maison-product .fragrance-info .eyebrow{color:#735a3b;margin:0}
+body[data-root] .maison-product .fragrance-info h1{font-size:clamp(39px,5.1vw,73px);line-height:.91;margin:0;overflow-wrap:anywhere}
+body[data-root] .maison-product .fragrance-info h1:focus{outline:none}
+body[data-root] .maison-product .fragrance-info .product-price{font-size:23px;margin:10px 0;color:var(--fragrance-deep)}
+body[data-root] .maison-product .fragrance-info .button--disabled{border:1px solid #dfd0bc;background:#eae1d3;color:#61543f;text-align:center}
+body[data-root] .maison-product .fragrance-info .product-favorite{justify-content:center}
+body[data-root] .maison-product .fragrance-info .product-favorite.is-active{background:#29221b;color:#fff}
+.fragrance-info__service{display:grid;gap:11px;padding-top:18px;border-top:1px solid #dfd6ca;font-size:12px;color:#574b3f}
+.fragrance-info__service>span,.fragrance-info__service>a{display:flex;align-items:center;gap:9px;color:inherit}
+.fragrance-selector{margin-top:26px;padding:24px 0;border-block:1px solid #e7dbca}
+.fragrance-selector__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.fragrance-selector__head h2{font:500 clamp(24px,3vw,35px)/1 var(--maison-serif);margin:0;letter-spacing:-.02em}
+.fragrance-selector__controls{display:flex;gap:6px;flex-shrink:0}
+body[data-root] .fragrance-selector__controls .icon-button{border:1px solid #ded2c2;background:#fff;width:42px;min-width:42px;height:42px;display:grid;place-items:center}
+body[data-root] .fragrance-selector__controls .icon-button:disabled{opacity:.4}
+.fragrance-selector__rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#c6ad87 transparent;padding:3px 0 12px}
+.fragrance-selector__item{flex:0 0 clamp(100px,12vw,145px);min-width:0;scroll-snap-align:start;text-decoration:none;color:#322a21;font-weight:650;font-size:11px;line-height:1.32;display:grid;align-content:start;gap:7px}
+.fragrance-selector__media{display:flex;align-items:center;justify-content:center;aspect-ratio:1.05;background:#f8f4ed;border:1px solid #eeebe5;overflow:hidden}
+.fragrance-selector__media.is-cutout{background:linear-gradient(155deg,var(--fragrance-light),var(--fragrance-mid));border-color:transparent}
+.fragrance-selector__media img{width:82%;height:82%;object-fit:contain;mix-blend-mode:multiply}
+.fragrance-selector__media.is-cutout img{mix-blend-mode:normal;filter:drop-shadow(3px 6px 5px #241e1625)}
+.fragrance-selector__item[aria-current="page"] .fragrance-selector__media{outline:2px solid var(--fragrance-deep);outline-offset:-2px}
+.fragrance-selector__item[aria-current="page"]{color:var(--fragrance-deep)}
+@media(max-width:980px){
+ body[data-page="home"] .maison-gallery .featured-rail .featured-card{flex-basis:calc((100% - 30px)/3)}
+ body[data-root] .maison-product .fragrance-detail{grid-template-columns:minmax(0,1fr) minmax(0,.86fr)}
+ .fragrance-stage{height:430px}
+}
+@media(max-width:640px){
+ body[data-page="home"] .maison-gallery{padding:34px 0}
+ .maison-gallery__intro{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:20px}
+ .maison-gallery__intro h2{font-size:clamp(45px,12vw,75px);max-width:370px}
+ .maison-gallery__intro p{font-size:12px;margin:13px 0 10px}
+ .maison-gallery__campaign{min-height:185px;padding:16px}
+ .maison-gallery__campaign strong{font-size:36px}
+ body[data-page="home"] .maison-gallery .featured-rail{--featured-gap:10px}
+ body[data-page="home"] .maison-gallery .featured-rail .featured-card{flex-basis:calc((100% - 10px)/2)}
+ body[data-page="home"] .maison-gallery .featured-card h3{font-size:clamp(22px,6vw,28px)}
+ body[data-page="home"] .maison-gallery .featured-card__body{padding:10px 1px 8px}
+ body[data-root] .atelier-catalog__results .catalog-grid{gap:12px 10px}
+ body[data-root] .maison-product .fragrance-detail{grid-template-columns:minmax(0,1fr);gap:0}
+ .fragrance-detail__visual{padding:8px;gap:8px}
+ .fragrance-stage{height:clamp(290px,98vw,450px)}
+ .fragrance-stage__frame{padding:12px}
+ body[data-root] .maison-product .fragrance-stage .product-detail__image{max-height:100%;height:100%}
+ body[data-root] .maison-product .fragrance-stage.is-cutout .product-detail__image{height:86%}
+ body[data-root] .maison-product .fragrance-info{padding:22px 16px}
+ body[data-root] .maison-product .fragrance-info h1{font-size:clamp(40px,11vw,55px)}
+ .fragrance-selector{margin-top:19px;padding:16px 0}
+ .fragrance-selector__head h2{font-size:26px}
+ .fragrance-selector__item{flex-basis:104px}
+}
+@media(prefers-reduced-motion:reduce){body[data-root] .maison-product .fragrance-stage.is-cutout .product-detail__image{animation:none}.maison-gallery__flacon{transition:none}.maison-gallery__campaign:hover .maison-gallery__flacon{transform:none}}
+
+.fragrance-selector__previous svg{transform:rotate(180deg)}
