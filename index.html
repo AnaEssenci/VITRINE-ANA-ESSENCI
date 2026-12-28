@@ -38,7 +38,23 @@
       </div>
     </div>
   </section>
-  <section class="section home-featured" id="destaques"><div class="container"><div class="section-heading" data-reveal><div><p class="eyebrow">Curadoria</p><h2>Essências que conquistam.</h2></div><a class="text-link" href="catalogo.html">Ver catálogo completo <span aria-hidden="true">↗</span></a></div><div class="product-rail catalog-grid" data-home-products="featured" data-reveal></div></div></section>
+  <section class="section home-featured" id="destaques" aria-labelledby="destaques-title">
+    <div class="container">
+      <div class="section-heading featured-heading" data-reveal>
+        <h2 id="destaques-title">Perfumes em <em>destaque.</em></h2>
+        <a class="text-link featured-heading__all" href="catalogo.html">Ver catálogo completo <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="featured-toolbar" data-featured-toolbar hidden>
+        <div class="featured-filters" data-featured-filters role="group" aria-label="Filtrar perfumes em destaque" hidden></div>
+        <div class="featured-controls" data-featured-controls role="group" aria-label="Navegar pelos perfumes em destaque" hidden>
+          <button class="icon-button featured-arrow featured-arrow--prev" type="button" data-featured-prev aria-label="Ver perfumes anteriores" aria-controls="featured-rail"><span data-lucide-static="chevron-right"></span></button>
+          <button class="icon-button featured-arrow" type="button" data-featured-next aria-label="Ver mais perfumes" aria-controls="featured-rail"><span data-lucide-static="chevron-right"></span></button>
+        </div>
+      </div>
+      <p class="featured-status" data-featured-status role="status">Carregando destaques…</p>
+      <div class="product-rail catalog-grid featured-rail" id="featured-rail" data-home-products="featured" role="region" aria-label="Perfumes em destaque" tabindex="0" aria-busy="true" hidden></div>
+    </div>
+  </section>
   <section class="section section--paper" id="marcas"><div class="container"><div class="section-heading" data-reveal><div><p class="eyebrow">Nossas escolhas</p><h2>Marcas com identidade.</h2></div><p>Explore as marcas presentes no acervo Ana Essenci.</p></div><div class="brand-grid" data-brand-grid data-reveal></div></div></section>
   <section class="section olfactory-section"><div class="container"><div class="section-heading" data-reveal><div><p class="eyebrow">Universo olfativo</p><h2>Descubra por sensação.</h2></div><p>Somente famílias confirmadas no cadastro aparecem nesta área.</p></div><div class="family-grid" data-family-grid data-reveal></div></div></section>
   <section class="section section--paper kits-section"><div class="container"><div class="section-heading" data-reveal><div><p class="eyebrow">Kits e presentes</p><h2>Presentes que se tornam memórias.</h2></div><a class="text-link" href="kits.html">Explorar todos os kits <span aria-hidden="true">↗</span></a></div><div class="catalog-grid" data-home-products="kits" data-reveal></div></div></section>

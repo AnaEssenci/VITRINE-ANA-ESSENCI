@@ -1,6 +1,7 @@
 import { STORE, formatMoney, whatsappUrl } from './store-config.js';
 import { addToCart, cartCount, getCart, getFavorites, removeFromCart, toggleFavorite, updateCartQuantity } from './storefront-state.js';
 import { icon } from './icons.js';
+import { selectFeaturedProducts, featuredImage, featuredPrice, canBuyFeatured, validPrice } from './featured-products.js';
 
 const ROOT = document.body.dataset.root || './';
 const LOCAL_PREVIEW = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
@@ -32,7 +33,7 @@ function renderFooter() { const footer = $('[data-site-footer]'); if (!footer) r
 function bindAeVitrine() { const vitrine = $('ae-vitrine'); if (!vitrine) return; const resolveProduct = detail => state.products.find(product => product.id === detail?.catalogId || product.id === detail?.id); vitrine.addEventListener('ae:selecionar', event => { const product = resolveProduct(event.detail); if (product) state.selectedProductId = product.id; }); vitrine.addEventListener('ae:favorito', event => { const id = event.detail?.id; if (!id) return; const active = getFavorites().includes(id); if (Boolean(event.detail.ativo) !== active) toggleFavorite(id); updateStoreState(); }); vitrine.addEventListener('ae:adicionar', event => { const product = resolveProduct(event.detail); const price = Number(product?.sale_price ?? product?.price); const canPurchase = !LOCAL_PREVIEW && product?.available === true && Number.isFinite(price); if (!canPurchase) { event.preventDefault(); return; } addToCart(product); updateStoreState(); openDrawer('cart'); }); vitrine.addEventListener('ae:abrir', event => { event.preventDefault(); if (event.detail === 'fav') openDrawer('favorites'); if (event.detail === 'sacola') openDrawer('cart'); if (event.detail === 'busca') $('[data-search-panel]').hidden = false; }); }
 function openDrawer(type) { const drawer = $('[data-store-drawer]'); const backdrop = $('[data-drawer-close]'); if (!drawer) return; drawer.dataset.drawerType = type; drawer.setAttribute('aria-hidden', 'false'); drawer.classList.add('is-open'); backdrop.hidden = false; $('[data-drawer-title]').textContent = type === 'cart' ? 'Sua sacola' : 'Favoritos'; if (type === 'cart') renderCart(); else renderFavorites(); }
 function closeDrawer() { const drawer = $('[data-store-drawer]'); const backdrop = $('[data-drawer-close]'); drawer?.classList.remove('is-open'); drawer?.setAttribute('aria-hidden', 'true'); if (backdrop) backdrop.hidden = true; }
-function updateStoreState() { const favorites = getFavorites(); const count = LOCAL_PREVIEW ? 0 : cartCount(); $$('[data-cart-count]').forEach(element => { element.textContent = String(count); element.hidden = count === 0; }); $$('[data-favorite-count]').forEach(element => { element.textContent = String(favorites.length); element.hidden = favorites.length === 0; }); $$('[data-favorite-id]').forEach(button => { const active = favorites.includes(button.dataset.favoriteId); button.classList.toggle('is-active', active); button.setAttribute('aria-label', active ? 'Remover dos favoritos' : 'Adicionar aos favoritos'); }); }
+function updateStoreState() { const favorites = getFavorites(); const count = LOCAL_PREVIEW ? 0 : cartCount(); $$('[data-cart-count]').forEach(element => { element.textContent = String(count); element.hidden = count === 0; }); $$('[data-favorite-count]').forEach(element => { element.textContent = String(favorites.length); element.hidden = favorites.length === 0; }); $$('[data-favorite-id]').forEach(button => { const active = favorites.includes(button.dataset.favoriteId); button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active)); button.setAttribute('aria-label', active ? 'Remover dos favoritos' : 'Adicionar aos favoritos'); }); }
 function cartTotal(items) { if (items.some(item => item.price == null)) return null; return items.reduce((total, item) => total + Number(item.price) * Number(item.quantity || 0), 0); }
 
 function renderCart() { const content = $('[data-drawer-content]'); if (!content) return; if (LOCAL_PREVIEW) { content.replaceChildren(make('div', 'drawer-empty', 'A sacola fica desativada no modo de pré-visualização local.')); return; } const items = getCart(); content.replaceChildren(); if (!items.length) { content.append(make('div', 'drawer-empty', 'Sua sacola está vazia.')); return; } const list = make('div', 'cart-list'); items.forEach(item => { const row = make('article', 'cart-row'); const image = document.createElement('img'); image.src = item.image ? resolveAssetUrl(item.image, ROOT) : path('assets/images/logos/mobile/logo-mobile.jpg'); image.alt = item.name; image.loading = 'lazy'; const body = make('div', 'cart-row__body'); body.append(make('strong', '', item.name), make('span', 'cart-row__brand', item.brand || '')); const controls = make('div', 'quantity-control'); const minus = make('button', 'icon-button', ''); minus.type = 'button'; minus.innerHTML = icon('minus', 14); minus.setAttribute('aria-label', `Diminuir quantidade de ${item.name}`); const quantity = make('span', '', String(item.quantity)); const plus = make('button', 'icon-button', ''); plus.type = 'button'; plus.innerHTML = icon('plus', 14); plus.setAttribute('aria-label', `Aumentar quantidade de ${item.name}`); minus.addEventListener('click', () => { updateCartQuantity(item.id, item.quantity - 1); renderCart(); updateStoreState(); }); plus.addEventListener('click', () => { updateCartQuantity(item.id, item.quantity + 1); renderCart(); updateStoreState(); }); controls.append(minus, quantity, plus); body.append(controls); const remove = make('button', 'cart-remove icon-button', ''); remove.type = 'button'; remove.innerHTML = icon('trash-2', 15); remove.setAttribute('aria-label', `Remover ${item.name}`); remove.addEventListener('click', () => { removeFromCart(item.id); renderCart(); updateStoreState(); }); row.append(image, body, remove); list.append(row); }); const total = cartTotal(items); const summary = make('div', 'cart-summary'); summary.append(make('span', '', 'Subtotal'), make('strong', '', total == null ? 'A confirmar no atendimento' : formatMoney(total))); const checkout = make('a', 'button button--whatsapp cart-checkout', 'Finalizar pelo WhatsApp'); checkout.href = whatsappUrl(`Olá, Ana Essenci! Quero finalizar meu pedido:\n${items.map(item => `• ${item.name} x${item.quantity}${item.price == null ? '' : ` — ${formatMoney(item.price)}`}`).join('\n')}\nSubtotal: ${total == null ? 'a confirmar' : formatMoney(total)}`); checkout.target = '_blank'; checkout.rel = 'noopener'; summary.append(make('small', '', `${STORE.freeShipping}. ${STORE.payment}.`), checkout); content.append(list, summary); }
@@ -52,11 +53,135 @@ function setupCatalogPagePaginated(products) { state.products = products; const 
 function renderBrands() { const grid = $('[data-brand-grid]'); if (!grid) return; const brands = [{ name: 'O Boticário', image: 'assets/images/icons/logo-oboticario.jpg', link: 'marca-oboticario.html' }, { name: 'Eudora', image: 'assets/images/icons/logo-eudora.jpg', link: 'marca-eudora.html' }, { name: 'Natura', image: 'assets/images/icons/logo-natura.jpg', link: 'marca-natura.html' }, { name: 'O.U.i Paris', image: 'assets/images/icons/logo-oui.jpg', link: 'marca-oui.html' }, { name: 'Avon', image: 'assets/images/icons/logo-avon.jpg', link: 'marca-avon.html' }]; grid.replaceChildren(...brands.map(brand => { const link = make('a', 'brand-card'); link.href = path(brand.link); const image = document.createElement('img'); image.src = path(brand.image); image.alt = brand.name; image.loading = 'lazy'; link.append(image, make('span', '', brand.name)); return link; })); }
 function renderFamilies(products) { const grid = $('[data-family-grid]'); if (!grid) return; const families = [...new Set(products.map(product => product.family).filter(Boolean))]; grid.replaceChildren(...families.map(value => { const link = make('a', 'family-card', value); link.href = path(`catalogo.html?family=${encodeURIComponent(value)}`); return link; })); if (!families.length) grid.append(make('p', 'empty-note', 'As famílias olfativas serão exibidas após confirmação no cadastro.')); }
 async function renderReviews() { const grid = $('[data-reviews-grid]'); if (!grid) return; if (LOCAL_PREVIEW) { grid.replaceChildren(make('p', 'empty-note', 'Avaliações reais permanecem condicionadas ao cadastro e aprovação em produção.')); return; } const { supabase } = await getSupabaseModule(); const { data, error } = await supabase.from('reviews').select('*').eq('published', true).order('created_at', { ascending: false }).limit(6); if (error || !data?.length) { grid.replaceChildren(make('p', 'empty-note', 'As avaliações reais serão exibidas após cadastro e aprovação no painel administrativo.')); return; } grid.replaceChildren(...data.map(review => { const card = make('article', 'review-card'); card.append(make('span', 'review-card__rating', `${'★'.repeat(Number(review.rating || 5))}`), make('p', '', review.content), make('strong', '', review.customer_name)); return card; })); }
-function setupHome(products) { state.products = products; const featured = LOCAL_PREVIEW ? products.slice(0, 8) : products.filter(product => productVisible(product) && product.featured); renderCards($('[data-home-products="featured"]'), featured, LOCAL_PREVIEW ? 'Pré-visualização local do catálogo — não representa destaques comerciais.' : 'Nenhum destaque foi publicado ainda.'); renderCards($('[data-home-products="kits"]'), products.filter(product => productVisible(product) && product.category === 'kit').slice(0, 4), LOCAL_PREVIEW ? 'Pré-visualização local de kits — compras desativadas.' : 'Nenhum kit foi publicado ainda.'); renderBrands(); renderFamilies(products.filter(productVisible)); renderReviews(); }
+function createFeaturedCard(product) {
+  const article = make('article', 'product-card featured-card');
+  article.dataset.productId = product.id;
+  const detailUrl = path('produto.html?id=' + encodeURIComponent(product.id));
+  const media = make('div', 'product-card__media featured-card__media');
+  const photo = make('a', 'featured-card__photo');
+  photo.href = detailUrl;
+  photo.setAttribute('aria-label', 'Ver detalhes de ' + product.name);
+  const image = document.createElement('img');
+  const original = resolveAssetUrl(product.images?.[0] || product.main_image_url || '', ROOT);
+  const editorial = featuredImage(product);
+  image.src = editorial ? path(editorial) : original;
+  image.alt = product.name || 'Perfume';
+  image.loading = 'lazy'; image.decoding = 'async';
+  if (editorial) image.classList.add('featured-card__cutout');
+  image.addEventListener('error', () => {
+    if (original && image.src !== original) {
+      image.classList.remove('featured-card__cutout'); image.src = original;
+    } else {
+      image.hidden = true;
+      if (!photo.querySelector('.featured-card__no-photo')) photo.append(make('span', 'featured-card__no-photo', 'Foto indisponível'));
+    }
+  });
+  if (editorial || original) photo.append(image);
+  else photo.append(make('span', 'featured-card__no-photo', 'Foto indisponível'));
+  const favorite = make('button', 'product-card__favorite icon-button');
+  favorite.type = 'button'; favorite.dataset.favoriteId = product.id;
+  favorite.innerHTML = icon('heart', 19);
+  favorite.setAttribute('aria-label', 'Adicionar aos favoritos');
+  favorite.setAttribute('aria-pressed', 'false');
+  favorite.addEventListener('click', () => { toggleFavorite(product.id); updateStoreState(); });
+  media.append(photo, favorite);
+  const body = make('div', 'product-card__body featured-card__body');
+  body.append(make('span', 'product-card__brand', product.brand || ''), make('h3', '', product.name));
+  if (product.volume) body.append(make('p', 'product-card__meta', product.volume));
+  const prices = make('div', 'featured-card__prices');
+  const price = featuredPrice(product);
+  if (price !== null && validPrice(product.sale_price) && validPrice(product.price) && Number(product.price) > price) {
+    prices.append(make('del', 'featured-card__old-price', formatMoney(product.price)));
+  }
+  prices.append(make('strong', 'product-card__price', price === null ? 'Preço a confirmar' : formatMoney(price)));
+  body.append(prices);
+  const actions = make('div', 'product-card__actions');
+  const details = make('a', 'button button--light', 'Ver detalhes');
+  details.href = detailUrl;
+  const buy = make('button', 'button button--primary featured-card__buy');
+  buy.type = 'button';
+  const permitted = canBuyFeatured(product, LOCAL_PREVIEW);
+  buy.disabled = !permitted;
+  if (!permitted) buy.classList.add('button--disabled');
+  buy.innerHTML = icon('shopping-bag', 15);
+  buy.append(make('span', '', permitted ? 'Adicionar' : LOCAL_PREVIEW ? 'Prévia' : 'Indisponível'));
+  buy.setAttribute('aria-label', permitted ? 'Adicionar ' + product.name + ' à sacola' : LOCAL_PREVIEW ? 'Compra desativada na prévia' : 'Produto indisponível para compra');
+  if (permitted) buy.addEventListener('click', () => {
+    // Reaproveita a sacola existente, com o valor válido realmente exibido no card.
+    addToCart({ ...product, sale_price: price }); updateStoreState(); openDrawer('cart');
+  });
+  actions.append(details, buy); body.append(actions); article.append(media, body);
+  return article;
+}
+
+function featuredUnavailable(message) {
+  const rail = $('[data-home-products="featured"]');
+  const status = $('[data-featured-status]');
+  if (!rail || !status) return;
+  rail.hidden = true; rail.setAttribute('aria-busy', 'false');
+  const toolbar = $('[data-featured-toolbar]'); if (toolbar) toolbar.hidden = true;
+  status.textContent = message; status.hidden = false;
+}
+
+function renderFeatured(products) {
+  const rail = $('[data-home-products="featured"]');
+  if (!rail) return;
+  const selection = selectFeaturedProducts(products, LOCAL_PREVIEW);
+  if (!selection.length) {
+    featuredUnavailable(LOCAL_PREVIEW ? 'Nenhum perfume da curadoria encontrado na prévia.' : 'Nossa próxima seleção de perfumes está em preparação.');
+    return;
+  }
+  const status = $('[data-featured-status]'), toolbar = $('[data-featured-toolbar]');
+  const filters = $('[data-featured-filters]'), controls = $('[data-featured-controls]');
+  const prev = $('[data-featured-prev]'), next = $('[data-featured-next]');
+  const labels = { feminino: 'Femininos', masculino: 'Masculinos', unissex: 'Unissex' };
+  const categories = Object.keys(labels).filter(category => selection.some(product => product.category === category));
+  let active = 'all';
+  const sync = () => {
+    if (!controls || !prev || !next || !toolbar) return;
+    const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    controls.hidden = max <= 2;
+    prev.disabled = rail.scrollLeft <= 2; next.disabled = rail.scrollLeft >= max - 2;
+    toolbar.hidden = controls.hidden && (!filters || filters.hidden);
+  };
+  const render = () => {
+    const chosen = active === 'all' ? selection : selection.filter(product => product.category === active);
+    rail.replaceChildren(...chosen.map(createFeaturedCard));
+    rail.hidden = false; rail.scrollLeft = 0; rail.setAttribute('aria-busy', 'false');
+    if (status) { status.textContent = ''; status.hidden = true; }
+    if (filters) [...filters.querySelectorAll('button')].forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.featuredFilter === active)));
+    updateStoreState();
+    requestAnimationFrame(sync);
+  };
+  if (filters) {
+    filters.hidden = categories.length < 2;
+    filters.replaceChildren();
+    if (categories.length > 1) [['all','Todos'], ...categories.map(category => [category, labels[category]])].forEach(([category, label]) => {
+      const btn = make('button', 'featured-filter', label);
+      btn.type = 'button'; btn.dataset.featuredFilter = category; btn.setAttribute('aria-pressed', String(category === active));
+      btn.addEventListener('click', () => { if (active !== category) { active = category; render(); } });
+      filters.append(btn);
+    });
+  }
+  const move = direction => {
+    const first = rail.children[0], second = rail.children[1];
+    if (!first || !second) return;
+    const step = Math.abs(second.getBoundingClientRect().left - first.getBoundingClientRect().left);
+    const count = Math.max(1, Math.round(rail.clientWidth / Math.max(1, step)));
+    rail.scrollBy({ left: direction * step * count, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  prev?.addEventListener('click', () => move(-1)); next?.addEventListener('click', () => move(1));
+  rail.addEventListener('scroll', sync, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(sync).observe(rail);
+  else window.addEventListener('resize', sync);
+  render();
+}
+
+function setupHome(products) { state.products = products; renderFeatured(products); renderCards($('[data-home-products="kits"]'), products.filter(product => productVisible(product) && product.category === 'kit').slice(0, 4), LOCAL_PREVIEW ? 'Pré-visualização local de kits — compras desativadas.' : 'Nenhum kit foi publicado ainda.'); renderBrands(); renderFamilies(products.filter(productVisible)); renderReviews(); }
 async function loadLocalPreviewProducts() { const response = await fetch(path('assets/data/catalog.local.json'), { cache: 'no-store' }); if (!response.ok) throw new Error('Catálogo local de pré-visualização indisponível'); const products = await response.json(); return products.filter(product => product.developmentOnly === true && Array.isArray(product.images) && product.images.length); }
 async function loadPublicProducts() { if (LOCAL_PREVIEW) return loadLocalPreviewProducts(); const { supabase, normalizePublicProduct } = await getSupabaseModule(); const { data, error } = await supabase.from('products').select('*').eq('published', true).eq('review_status', 'approved').order('created_at', { ascending: false }); if (error) throw error; return (data || []).map(normalizePublicProduct); }
 function addCanonical() { if (!$('link[rel="canonical"]')) { const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = `https://anaessenci.com.br${location.pathname.replace(/index\.html$/, '')}`; document.head.append(canonical); } }
 function setupRevealAnimations() { const targets = $$('[data-reveal]'); if (!targets.length) return; document.body.classList.add('reveal-ready'); const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; const lowPower = navigator.connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2); if (reduced || lowPower || !('IntersectionObserver' in window)) { targets.forEach(target => target.classList.add('is-revealed')); return; } const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; entry.target.classList.add('is-revealed'); observer.unobserve(entry.target); }), { rootMargin: '0px 0px -8% 0px', threshold: .12 }); targets.forEach((target, index) => { target.style.setProperty('--reveal-delay', `${Math.min(index * 60, 180)}ms`); observer.observe(target); }); }
 function hydrateStaticIcons() { $$('[data-lucide-static]').forEach(element => { element.innerHTML = icon(element.dataset.lucideStatic, 22); }); }
 
-document.body.classList.toggle('is-local-preview', LOCAL_PREVIEW); window.addEventListener('anaessenci:state', updateStoreState); renderShell(); renderFooter(); setupNewsletter(); bindAeVitrine(); hydrateStaticIcons(); setupRevealAnimations(); addCanonical(); const page = document.body.dataset.page; if (['home', 'category', 'brand', 'kits'].includes(page)) loadPublicProducts().then(products => page === 'home' ? setupHome(products) : setupCatalogPagePaginated(products)).catch(error => { console.error(error); $('[data-runtime-error]')?.removeAttribute('hidden'); }); else updateStoreState();
+document.body.classList.toggle('is-local-preview', LOCAL_PREVIEW); window.addEventListener('anaessenci:state', updateStoreState); renderShell(); renderFooter(); setupNewsletter(); bindAeVitrine(); hydrateStaticIcons(); setupRevealAnimations(); addCanonical(); const page = document.body.dataset.page; if (['home', 'category', 'brand', 'kits'].includes(page)) loadPublicProducts().then(products => page === 'home' ? setupHome(products) : setupCatalogPagePaginated(products)).catch(error => { console.error(error); if (page === 'home') featuredUnavailable('Não foi possível carregar os destaques. Tente novamente mais tarde.'); $('[data-runtime-error]')?.removeAttribute('hidden'); }); else updateStoreState();
