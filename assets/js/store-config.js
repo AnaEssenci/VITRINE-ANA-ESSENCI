@@ -1,3 +1,10 @@
+// Branch preview-ana-essenci: catálogo do GitHub, sem consultas ao banco.
+// Antes de um lançamento comercial, mudar este modo para 'published' após revisão.
+export const CATALOG_MODE = 'git-preview';
+export function isCatalogPreview(hostname = '') {
+  return CATALOG_MODE !== 'published' || ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
+}
+
 export const STORE = {
   name: 'Ana Essenci',
   cnpj: '68.366.211/0001-86',

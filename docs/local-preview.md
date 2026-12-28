@@ -1,18 +1,16 @@
-# Pré-visualização local do catálogo
+# Prévia da loja com o catálogo do GitHub
 
-## Como ativar
+A branch `preview-ana-essenci` está em modo `git-preview`, definido em `assets/js/store-config.js`.
 
-Inicie um servidor local na pasta `VITRINE-ANA-ESSENCI` e abra a página em `localhost`, `127.0.0.1` ou `::1`.
+## Como funciona
 
-O frontend detecta automaticamente esses hosts e carrega somente `assets/data/catalog.local.json`. Não é necessário adicionar query string, publicar arquivos ou alterar o Supabase.
+- Em qualquer endereço que sirva esta branch, as páginas da loja carregam `assets/data/catalog.local.json` diretamente, sem consultar o Supabase.
+- As imagens são as já cadastradas nas pastas `perfumes/`, `kits/` e `assets/`.
+- O catálogo, os filtros, a paginação, os destaques e as páginas individuais usam os mesmos IDs existentes.
+- Nenhum preço é inventado. Os produtos sem preço exibem “Preço a confirmar”.
+- O aviso de prévia permanece visível; a compra e a finalização do pedido ficam desativadas.
+- Avaliações reais e newsletter não são simuladas. A configuração e o painel Supabase existentes não são removidos.
 
-## Regras de segurança
+## Antes da publicação comercial
 
-- O modo local só é ativado em hosts de loopback.
-- Em produção, o frontend importa o cliente oficial do Supabase e consulta somente produtos `published = true` e `review_status = approved`.
-- O modo local não consulta o Supabase.
-- Produtos locais aparecem com nome, marca, categoria, kit e imagens reais do catálogo.
-- Preços continuam como “Preço sob consulta” quando ausentes.
-- Sacola, WhatsApp e compra ficam desativados no modo local e para produtos sem preço/disponibilidade.
-- Nenhum produto é publicado, aprovado, alterado ou enviado ao banco.
-- Nenhuma chave administrativa é usada ou exposta.
+Não mesclar esta configuração em produção sem revisão. Depois de confirmar os produtos, preços, disponibilidade e checkout, altere `CATALOG_MODE` para `'published'` se decidir manter a integração comercial com o Supabase. Os hosts locais continuarão em prévia. A branch principal não foi alterada.
