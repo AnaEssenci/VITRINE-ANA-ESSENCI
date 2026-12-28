@@ -1,0 +1,21 @@
+export const STORE = {
+  name: 'Ana Essenci',
+  cnpj: '68.366.211/0001-86',
+  email: 'loja.anaessenci@gmail.com',
+  whatsappNumber: '5562998390546',
+  whatsappLink: 'https://wa.me/message/2P6W4E6W5P43N1',
+  shipping: 'Entrega em todo o Brasil',
+  freeShipping: 'Frete grátis a partir de R$ 129,99',
+  localDelivery: 'Entrega em mãos gratuita em Nerópolis – GO',
+  deliveryTime: 'Prazo de entrega de 3 a 7 dias',
+  payment: 'Pagamento via Pix por link do Mercado Pago',
+  orderChannel: 'Finalização dos pedidos pelo WhatsApp'
+};
+
+export function whatsappUrl(message = '') {
+  return `https://wa.me/${STORE.whatsappNumber}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+}
+
+export function formatMoney(value) {
+  return value == null ? 'Preço sob consulta' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+}
