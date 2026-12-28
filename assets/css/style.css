@@ -770,3 +770,8 @@ body[data-page="home"] .ae-news { border-top:1px solid #e7dfd4; }
 
 body[data-page="home"] .home-popular [hidden] { display:none !important; }
 body[data-root] .ae-nav-search[hidden] { display:none !important; }
+
+/* Permite ao cabeçalho sticky acompanhar a rolagem sem criar um contêiner de scroll no body. */
+@supports (overflow-x:clip) { body[data-root]:not(.ae-menu-open) { overflow-x:clip; } }
+html { scroll-padding-top:145px; }
+@media(max-width:980px) { html { scroll-padding-top:130px; } }
