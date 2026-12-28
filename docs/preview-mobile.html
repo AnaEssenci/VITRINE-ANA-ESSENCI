@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Revisão mobile | Ana Essenci</title><link rel="icon" href="../favicon.ico?v=ae-1"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1eb;color:#211912;font:14px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:12px;background:#fff;border-bottom:1px solid #dcd3c4}
+header strong{font-weight:600}
+button,a{color:inherit;font:inherit}
+button{cursor:pointer;border:1px solid #cfc3af;border-radius:5px;padding:9px 12px;background:#fff}
+button[aria-pressed="true"]{background:#211912;color:#fff;border-color:#211912}
+button:focus-visible,a:focus-visible{outline:2px solid #91734c;outline-offset:2px}
+main{display:grid;justify-items:center;padding:14px}
+iframe{display:block;width:390px;max-width:100%;height:calc(100dvh - 105px);min-height:460px;border:1px solid #cfc3af;border-radius:8px;background:#fff}
+@media(max-width:500px){main{padding:6px}header{gap:6px;font-size:12px}iframe{height:calc(100dvh - 110px)}}
+</style></head><body><header><strong>Visualização mobile</strong><div role="group" aria-label="Largura da tela" id="device-sizes"><button data-width="320" aria-pressed="false">320</button><button data-width="360" aria-pressed="false">360</button><button data-width="390" aria-pressed="true">390</button><button data-width="430" aria-pressed="false">430</button><button data-width="768" aria-pressed="false">768</button></div><a href="../index.html">Abrir loja</a></header><main><iframe id="mobile-preview" title="Ana Essenci na largura escolhida" src="../index.html?v=ae-20261228-03" allow="autoplay"></iframe></main><script>
+const frame=document.getElementById('mobile-preview');
+document.getElementById('device-sizes').addEventListener('click',event=>{
+ const btn=event.target.closest('button[data-width]');if(!btn)return;
+ frame.style.width=btn.dataset.width+'px';
+ document.querySelectorAll('[data-width]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+});
+</script></body></html>
