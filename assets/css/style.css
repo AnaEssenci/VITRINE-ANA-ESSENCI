@@ -466,3 +466,58 @@ body[data-page="home"] .home-featured [hidden]{display:none!important}
 }
 @media(min-width:1120px){body[data-page="home"] .featured-rail .featured-card{flex-basis:calc((100% - (var(--featured-gap)*3))/4)}}
 @media(prefers-reduced-motion:reduce){body[data-page="home"] .featured-card__photo img{transition:none;transform:none!important}}
+
+/* Marcas — diretório editorial de perfumaria com os frascos e logos existentes. */
+body[data-page="home"] .brand-section{background:#fff;padding:clamp(36px,6vw,76px) 0}
+body[data-page="home"] .brand-heading{display:flex;align-items:flex-end;flex-wrap:wrap;gap:5px 24px;margin-bottom:20px}
+body[data-page="home"] .brand-heading h2{font-size:clamp(35px,4.5vw,60px);color:#201811}
+body[data-page="home"] .brand-heading h2 em{color:#8c633e;font-weight:400}
+body[data-page="home"] .brand-heading__all{display:inline-flex;align-items:center;min-height:40px;gap:8px;color:#63472d}
+body[data-page="home"] .brand-section .brand-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body[data-page="home"] .brand-section .brand-card{--brand-accent:#8c633e;display:grid;grid-template-columns:minmax(78px,30%) minmax(0,1fr) 34px;align-items:center;justify-content:initial;gap:10px;min-height:106px;padding:0 10px 0 0;min-width:0;background:#f9f6f0;border:1px solid #e9ded0;border-left:2px solid var(--brand-accent);border-radius:2px;overflow:hidden;color:#201811;text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease}
+body[data-page="home"] .brand-section .brand-card:last-child{grid-column:auto}
+body[data-page="home"] .brand-section .brand-card--oboticario{--brand-accent:#397963}
+body[data-page="home"] .brand-section .brand-card--eudora{--brand-accent:#674054}
+body[data-page="home"] .brand-section .brand-card--oui{--brand-accent:#943c50}
+body[data-page="home"] .brand-section .brand-card--natura{--brand-accent:#a76530}
+body[data-page="home"] .brand-section .brand-card--avon{--brand-accent:#a0396b}
+body[data-page="home"] .brand-card__scene{height:106px;display:grid;place-items:center;overflow:hidden;background:#fff;align-self:stretch}
+body[data-page="home"] .brand-section .brand-card img.brand-card__perfume{width:100%;height:100%;max-width:100%;object-fit:contain;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+body[data-page="home"] .brand-section .brand-card--avon img.brand-card__perfume{transform:scale(1.15)}
+body[data-page="home"] .brand-card__copy{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 0}
+body[data-page="home"] .brand-card__identity{display:flex;gap:7px;align-items:center;min-width:0}
+body[data-page="home"] .brand-section .brand-card img.brand-card__logo{width:30px;height:30px;flex:0 0 30px;object-fit:contain;border-radius:2px;background:#fff}
+body[data-page="home"] .brand-section .brand-card h3{font-size:clamp(19px,5.5vw,26px);line-height:1.08;margin:0;color:#201811;min-width:0;overflow-wrap:normal}
+body[data-page="home"] .brand-section .brand-card .brand-card__count{font-size:10px;letter-spacing:0;text-transform:none;color:#695640;line-height:1.5;margin-left:37px}
+body[data-page="home"] .brand-card__arrow{display:grid;place-items:center;width:32px;height:32px;border:1px solid #c6ac8b;border-radius:50%;color:#805a37;justify-self:end;transition:background .2s,color .2s}
+body[data-page="home"] .brand-card__arrow svg{width:16px;height:16px}
+body[data-page="home"] .brand-card:focus-visible{outline:3px solid #8c633e;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+ body[data-page="home"] .brand-section .brand-card:hover{border-color:var(--brand-accent);box-shadow:0 7px 18px rgba(79,50,24,.07)}
+ body[data-page="home"] .brand-section .brand-card:hover .brand-card__perfume{transform:scale(1.035)}
+ body[data-page="home"] .brand-section .brand-card--avon:hover .brand-card__perfume{transform:scale(1.18)}
+ body[data-page="home"] .brand-section .brand-card:hover .brand-card__arrow{background:#201811;color:#fff}
+}
+@media(min-width:640px) and (max-width:1059px){
+ body[data-page="home"] .brand-section .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-page="home"] .brand-section .brand-card:last-child{grid-column:1/-1}
+}
+@media(min-width:1060px){
+ body[data-page="home"] .brand-section .brand-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+ body[data-page="home"] .brand-section .brand-card{grid-template-columns:minmax(0,1fr) 32px;grid-template-rows:auto 1fr;gap:0 6px;padding:0 12px 12px;border-left:1px solid #e9ded0;border-top:2px solid var(--brand-accent)}
+ body[data-page="home"] .brand-card__scene{grid-column:1/-1;margin:0 -12px;height:auto;aspect-ratio:1/1.03}
+ body[data-page="home"] .brand-card__copy{padding:13px 0 0;align-self:start}
+ body[data-page="home"] .brand-section .brand-card img.brand-card__logo{width:28px;height:28px;flex-basis:28px}
+ body[data-page="home"] .brand-section .brand-card h3{font-size:clamp(20px,2vw,25px)}
+ body[data-page="home"] .brand-section .brand-card .brand-card__count{margin-left:35px;font-size:10px}
+ body[data-page="home"] .brand-card__arrow{align-self:center;margin-top:10px}
+}
+@media(max-width:360px){
+ body[data-page="home"] .brand-section .brand-card{grid-template-columns:minmax(74px,28%) minmax(0,1fr) 30px;gap:7px;padding-right:8px}
+ body[data-page="home"] .brand-section .brand-card img.brand-card__logo{height:26px;width:26px;flex-basis:26px}
+ body[data-page="home"] .brand-section .brand-card .brand-card__count{margin-left:33px}
+ body[data-page="home"] .brand-card__arrow{width:29px;height:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-page="home"] .brand-section .brand-card,body[data-page="home"] .brand-section .brand-card img.brand-card__perfume,body[data-page="home"] .brand-card__arrow{transition:none}
+}
