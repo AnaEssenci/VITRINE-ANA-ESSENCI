@@ -72,7 +72,7 @@ function setupMobileNavigation() {
 function setupNavigationGroups() {
   const nav = $('#ae-main-nav');
   if (!nav) return;
-  const groups = $('details.nav-menu', nav);
+  const groups = Array.from(nav.querySelectorAll('details.nav-menu'));
   groups.forEach(group => group.addEventListener('toggle', () => {
     if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
   }));
@@ -87,7 +87,7 @@ function setupNavigationGroups() {
   });
   const updateActive = () => {
     const normalizePath = p => p.replace(/\/index\.html$/, '/');
-    for (const link of $('a.ae-nav-link', nav)) {
+    for (const link of nav.querySelectorAll('a.ae-nav-link')) {
       const url = new URL(link.href, location.href);
       const samePage = normalizePath(url.pathname) === normalizePath(location.pathname);
       const active = samePage && url.hash === location.hash;
@@ -113,7 +113,7 @@ function setupMediaProtection() {
       if (protectedPath(event)) event.preventDefault();
     }, {capture:true});
   }
-  $('video').forEach(video => { video.setAttribute('controlsList','nodownload'); });
+  document.querySelectorAll('video').forEach(video => { video.setAttribute('controlsList','nodownload'); });
 }
 
 function setupFloatingContact() {
