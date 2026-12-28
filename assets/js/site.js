@@ -4,6 +4,8 @@ import { icon } from './icons.js?v=ae-20261228-02';
 import { OLFACTORY_PROFILES, enrichOlfactoryProduct, olfactoryProfileCounts } from './olfactory.js?v=ae-20261228-02';
 import { selectFeaturedProducts, featuredImage, featuredPrice, canBuyFeatured, validPrice } from './featured-products.js?v=ae-20261228-02';
 
+import { selectPopularProducts } from './popular-products.js?v=ae-20261228-04';
+
 const ROOT = document.body.dataset.root || './';
 const LOCAL_PREVIEW = isCatalogPreview(location.hostname);
 let supabaseModulePromise;
@@ -19,8 +21,8 @@ const state = { products: [], filters: {} };
 function productMessage(product) { const price = product.sale_price ?? product.price; const suffix = price == null ? '' : ` - ${formatMoney(price)}`; const link = `${location.origin}${location.pathname.replace(/[^/]+$/, '')}produto.html?id=${encodeURIComponent(product.id)}`; return `Olá, Ana Essenci! Tenho interesse em ${product.name}${suffix}. Link: ${link}`; }
 
 function contactIcon(name, size = 28) {
-  const file = name === 'gmail' ? 'icon-gmail.webp' : 'icon-whatsapp.webp';
-  return `<img class="ae-contact-icon" src="${path('assets/images/icons/' + file)}" width="${size}" height="${size}" decoding="async" alt="">`;
+  const file = ({gmail:'icon-gmail.svg', whatsapp:'icon-whatsapp.svg', pix:'icon-pix.svg'})[name] || 'icon-whatsapp.svg';
+  return `<img class="ae-contact-icon ae-brand-icon ae-brand-icon--${name}" draggable="false" src="${path('assets/images/icons/' + file)}" width="${size}" height="${size}" decoding="async" alt="">`;
 }
 let closeMobileNavigation = () => {};
 function setupMobileNavigation() {
@@ -67,6 +69,53 @@ function setupMobileNavigation() {
   mobile.addEventListener('change', () => setOpen(false));
   setOpen(false);
 }
+function setupNavigationGroups() {
+  const nav = $('#ae-main-nav');
+  if (!nav) return;
+  const groups = $('details.nav-menu', nav);
+  groups.forEach(group => group.addEventListener('toggle', () => {
+    if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
+  }));
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) groups.forEach(group => { group.open = false; });
+  });
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.body.classList.contains('ae-menu-open')) {
+      const active = groups.find(group => group.open);
+      if (active) { active.open = false; active.querySelector('summary')?.focus(); }
+    }
+  });
+  const updateActive = () => {
+    const normalizePath = p => p.replace(/\/index\.html$/, '/');
+    for (const link of $('a.ae-nav-link', nav)) {
+      const url = new URL(link.href, location.href);
+      const samePage = normalizePath(url.pathname) === normalizePath(location.pathname);
+      const active = samePage && url.hash === location.hash;
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  window.addEventListener('hashchange', updateActive);
+  updateActive();
+  $('[data-menu-search]')?.addEventListener('click', () => {
+    closeMobileNavigation();
+    const panel = $('[data-search-panel]');
+    if (panel) { panel.hidden = false; $('[data-global-search]')?.focus(); }
+  });
+}
+function setupMediaProtection() {
+  // Fricção contra ações acidentais/salvamento pelo menu de contexto.
+  // Arquivos públicos do GitHub Pages continuam acessíveis por ferramentas externas.
+  const protectedPath = event => event.composedPath().some(node =>
+    node instanceof Element && node.matches('img, picture, canvas, video, ae-vitrine, .ae-opening'));
+  for (const type of ['dragstart', 'contextmenu', 'selectstart']) {
+    document.addEventListener(type, event => {
+      if (protectedPath(event)) event.preventDefault();
+    }, {capture:true});
+  }
+  $('video').forEach(video => { video.setAttribute('controlsList','nodownload'); });
+}
+
 function setupFloatingContact() {
   if (!$('[data-whatsapp-float]')) {
     const link = make('a', 'ae-whatsapp-float');
@@ -90,8 +139,9 @@ function setupFloatingContact() {
 function renderShell() {
   if (!$('link[data-brand-fonts]')) { const fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap'; fonts.dataset.brandFonts = 'true'; document.head.append(fonts); }
   const header = $('[data-site-header]'); if (!header) return;
-  header.innerHTML = `${LOCAL_PREVIEW ? '<div class="local-preview-banner" role="status">Prévia da loja — catálogo do GitHub; compras desativadas.</div>' : ''}<div class="announcement"><div class="container announcement__inner"><span data-announcement-rotator>Curadoria especial de perfumaria</span><span class="announcement__dot">•</span><span>${STORE.freeShipping}</span><span class="announcement__dot">•</span><span>${STORE.orderChannel}</span></div></div><header class="site-header"><div class="container header__inner"><div class="header-left"><button class="menu-toggle icon-button" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="ae-main-nav">${icon('menu')}</button><button class="search-trigger icon-button" type="button" aria-label="Abrir busca">${icon('search')}</button></div><a class="brand" href="${path('index.html')}" aria-label="Ana Essenci - início"><picture><source media="(max-width: 980px)" srcset="${path('assets/images/logos/mobile/logo-mobile.jpg')}"><img class="brand__logo" src="${path('assets/images/logos/desktop/logo-desktop.jpg')}" alt="Ana Essenci" width="1200" height="1200"></picture></a><div class="header-actions"><button class="icon-button header-action" type="button" data-favorites-open aria-label="Abrir favoritos">${icon('heart')}<span class="header-count" data-favorite-count>0</span></button><button class="icon-button header-action" type="button" data-cart-open aria-label="Abrir sacola">${icon('shopping-bag')}<span class="header-count" data-cart-count>0</span></button></div><nav class="main-nav" id="ae-main-nav" aria-label="Navegação principal"><div class="ae-mobile-nav__head"><a href="${path('index.html')}" aria-label="Ana Essenci - início"><img src="${path('assets/images/logos/mobile/logo-mobile.jpg')}" alt="Ana Essenci" width="68" height="68"></a><button type="button" class="icon-button ae-mobile-nav__close" data-menu-close aria-label="Fechar menu">${icon('x',24)}</button></div><a href="${path('index.html')}">Início</a><a href="${path('catalogo.html')}">Catálogo</a><a href="${path('feminino.html')}">Feminino</a><a href="${path('masculino.html')}">Masculino</a><a href="${path('unissex.html')}">Unissex</a><a href="${path('kits.html')}">Kits e presentes</a><details class="nav-menu"><summary>Marcas ${icon('chevron-down', 14)}</summary><div class="nav-submenu"><a href="${path('marca-oboticario.html')}">O Boticário</a><a href="${path('marca-eudora.html')}">Eudora</a><a href="${path('marca-natura.html')}">Natura</a><a href="${path('marca-avon.html')}">Avon</a><a href="${path('marca-oui.html')}">O.U.i Paris</a></div></details><a href="${path('pages/contato.html')}">Atendimento</a><div class="ae-mobile-nav__contacts"><a href="${STORE.whatsappLink}" target="_blank" rel="noopener noreferrer">${contactIcon('whatsapp',28)}<span>WhatsApp</span></a><a href="mailto:${STORE.email}">${contactIcon('gmail',28)}<span>E-mail</span></a></div></nav><button class="ae-menu-backdrop" type="button" data-menu-backdrop hidden tabindex="-1" aria-label="Fechar menu"></button></div></header><div class="search-panel" data-search-panel hidden><div class="container"><form class="search-form" data-global-search-form><label for="global-search">Buscar no catálogo</label><div><input id="global-search" data-global-search type="search" placeholder="Nome, marca ou linha" autocomplete="off"><button class="button button--primary" type="submit">Buscar ${icon('search', 16)}</button></div></form></div></div><div class="drawer-backdrop" data-drawer-close hidden></div><aside class="store-drawer" data-store-drawer aria-hidden="true"><div class="drawer-head"><strong data-drawer-title>Sacola</strong><button class="icon-button" type="button" data-drawer-close aria-label="Fechar painel">${icon('x')}</button></div><div class="drawer-content" data-drawer-content></div></aside>`;
+  header.innerHTML = `${LOCAL_PREVIEW ? '<div class="local-preview-banner" role="status">Prévia da loja — catálogo do GitHub; compras desativadas.</div>' : ''}<div class="announcement"><div class="container announcement__inner"><span data-announcement-rotator>Curadoria especial de perfumaria</span><span class="announcement__dot">•</span><span>${STORE.freeShipping}</span><span class="announcement__dot">•</span><span>${STORE.orderChannel}</span></div></div><header class="site-header"><div class="container header__inner"><div class="header-left"><button class="menu-toggle icon-button" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="ae-main-nav">${icon('menu')}</button><button class="search-trigger icon-button" type="button" aria-label="Abrir busca">${icon('search')}</button></div><a class="brand" href="${path('index.html')}" aria-label="Ana Essenci - início"><picture><source media="(max-width: 980px)" srcset="${path('assets/images/logos/mobile/logo-mobile.jpg')}"><img class="brand__logo" src="${path('assets/images/logos/desktop/logo-desktop.jpg')}" alt="Ana Essenci" width="1200" height="1200"></picture></a><div class="header-actions"><button class="icon-button header-action" type="button" data-favorites-open aria-label="Abrir favoritos">${icon('heart')}<span class="header-count" data-favorite-count>0</span></button><button class="icon-button header-action" type="button" data-cart-open aria-label="Abrir sacola">${icon('shopping-bag')}<span class="header-count" data-cart-count>0</span></button></div><nav class="main-nav" id="ae-main-nav" aria-label="Navegação principal"><div class="ae-mobile-nav__head"><a href="${path('index.html')}" aria-label="Ana Essenci - início"><img src="${path('assets/images/logos/mobile/logo-mobile.jpg')}" alt="Ana Essenci" width="68" height="68"></a><button type="button" class="icon-button ae-mobile-nav__close" data-menu-close aria-label="Fechar menu">${icon('x',24)}</button></div><div class="ae-nav-search"><button type="button" class="ae-nav-search__button" data-menu-search>${icon('search',19)}<span>Buscar perfume</span>${icon('chevron-right',16)}</button></div><p class="ae-nav-label">Comprar</p><a class="ae-nav-link" href="${path('index.html')}"><span>Início</span></a><a class="ae-nav-link" href="${path('catalogo.html')}"><span>Todos os perfumes</span></a><a class="ae-nav-link ae-nav-link--popular" href="${path('index.html')}#mais-vendidos"><span>Mais vendidos</span></a><a class="ae-nav-link" href="${path('feminino.html')}"><span>Feminino</span></a><a class="ae-nav-link" href="${path('masculino.html')}"><span>Masculino</span></a><a class="ae-nav-link" href="${path('unissex.html')}"><span>Unissex</span></a><a class="ae-nav-link" href="${path('kits.html')}"><span>Presentes</span></a><p class="ae-nav-label ae-nav-label--discover">Descubra por marca</p><details class="nav-menu ae-nav-brands"><summary>Marcas ${icon('chevron-down', 14)}</summary><div class="nav-submenu"><a href="${path('marca-oboticario.html')}">O Boticário</a><a href="${path('marca-eudora.html')}">Eudora</a><a href="${path('marca-oui.html')}">O.U.i Paris</a><a href="${path('marca-natura.html')}">Natura</a><a href="${path('marca-avon.html')}">Avon</a><a href="${path('index.html')}#marcas">Ver todas as marcas</a></div></details><p class="ae-nav-label ae-nav-label--help">Precisa de ajuda?</p><details class="nav-menu ae-nav-help"><summary>Atendimento ${icon('chevron-down',14)}</summary><div class="nav-submenu"><a href="${path('pages/como-comprar.html')}">Como comprar</a><a href="${path('pages/politica-entrega.html')}">Entrega e frete</a><a href="${path('pages/perguntas-frequentes.html')}">Dúvidas frequentes</a><a href="${path('pages/rastrear-pedido.html')}">Rastrear pedido</a><a href="${path('pages/contato.html')}">Fale conosco</a></div></details><div class="ae-mobile-nav__contacts"><a href="${STORE.whatsappLink}" target="_blank" rel="noopener noreferrer">${contactIcon('whatsapp',28)}<span>WhatsApp</span></a><a href="mailto:${STORE.email}">${contactIcon('gmail',28)}<span>E-mail</span></a></div></nav><button class="ae-menu-backdrop" type="button" data-menu-backdrop hidden tabindex="-1" aria-label="Fechar menu"></button></div></header><div class="search-panel" data-search-panel hidden><div class="container"><form class="search-form" data-global-search-form><label for="global-search">Buscar no catálogo</label><div><input id="global-search" data-global-search type="search" placeholder="Nome, marca ou linha" autocomplete="off"><button class="button button--primary" type="submit">Buscar ${icon('search', 16)}</button></div></form></div></div><div class="drawer-backdrop" data-drawer-close hidden></div><aside class="store-drawer" data-store-drawer aria-hidden="true"><div class="drawer-head"><strong data-drawer-title>Sacola</strong><button class="icon-button" type="button" data-drawer-close aria-label="Fechar painel">${icon('x')}</button></div><div class="drawer-content" data-drawer-content></div></aside>`;
   setupMobileNavigation();
+  setupNavigationGroups();
   setupFloatingContact();
   $('.search-trigger')?.addEventListener('click', () => { closeMobileNavigation(); const panel = $('[data-search-panel]'); panel.hidden = !panel.hidden; if (!panel.hidden) $('[data-global-search]')?.focus(); });
   $('[data-global-search-form]')?.addEventListener('submit', event => { event.preventDefault(); const value = $('[data-global-search]').value.trim(); location.href = `${path('catalogo.html')}${value ? `?q=${encodeURIComponent(value)}` : ''}`; });
@@ -100,7 +150,7 @@ function renderShell() {
 }
 
 function setupNewsletter() { const form = $('[data-newsletter-form]'); if (!form) return; form.addEventListener('submit', event => { event.preventDefault(); const input = $('[name="email"]', form); const status = $('[data-newsletter-status]', form) || $('[id="ae-news-status"]', form); if (!input.checkValidity()) { input.reportValidity(); return; } status.textContent = 'Prévia visual: o cadastro ainda não está conectado. Nenhum dado foi enviado ou armazenado.'; status.classList.add('is-warning'); }); }
-function renderFooter() { const footer = $('[data-site-footer]'); if (!footer) return; footer.innerHTML = `<footer class="ae-footer" aria-label="Rodapé institucional"><div class="ae-footer__inner"><div class="ae-footer__brand"><a href="${path('index.html')}" aria-label="Ana Essenci - início"><picture><source media="(min-width:900px)" srcset="${path('assets/images/logos/desktop/logo-desktop.jpg')}"><img src="${path('assets/images/logos/mobile/logo-mobile.jpg')}" alt="Ana Essenci" width="1200" height="1200" loading="lazy"></picture></a><div class="ae-footer__social"><a href="${STORE.whatsappLink}" target="_blank" rel="noopener" aria-label="WhatsApp da Ana Essenci" class="ae-icon-link">${contactIcon('whatsapp',28)}</a><a href="mailto:${STORE.email}" aria-label="E-mail da Ana Essenci" class="ae-icon-link">${contactIcon('gmail',28)}</a></div></div><div class="ae-footer__contact"><h2>Atendimento</h2><a href="${STORE.whatsappLink}" target="_blank" rel="noopener" class="ae-contact-link">${contactIcon('whatsapp',28)}<span><strong>WhatsApp</strong><span>(62) 99839-0546</span></span></a><a href="mailto:${STORE.email}" class="ae-contact-link">${contactIcon('gmail',28)}<span><strong>Gmail</strong><span>${STORE.email}</span></span></a></div><nav class="ae-footer__nav ae-footer__nav--explore" aria-label="Explore"><h2>Explore</h2><a href="${path('feminino.html')}">Perfumes femininos</a><a href="${path('masculino.html')}">Perfumes masculinos</a><a href="${path('unissex.html')}">Perfumes unissex</a><a href="${path('kits.html')}">Presentes</a><a href="#marcas" data-ae-route="marcas">Marcas</a></nav><nav class="ae-footer__nav ae-footer__nav--info" aria-label="Informações"><h2>Informações</h2><a href="${path('pages/como-comprar.html')}">Como comprar</a><a href="${path('pages/politica-entrega.html')}">Entrega</a><a href="${path('pages/politica-trocas.html')}">Trocas e devoluções</a><a href="${path('pages/politica-privacidade.html')}">Privacidade</a><a href="${path('pages/perguntas-frequentes.html')}">Dúvidas frequentes</a></nav><div class="ae-footer__payment"><h2>Pagamento</h2><span>${icon('credit-card')} Pix via Mercado Pago</span></div></div><div class="ae-footer__legal"><span>CNPJ ${STORE.cnpj}</span><span>© 2027 Ana Essenci. Todos os direitos reservados.</span></div></footer>`; }
+function renderFooter() { const footer = $('[data-site-footer]'); if (!footer) return; footer.innerHTML = `<footer class="ae-footer" aria-label="Rodapé institucional"><div class="ae-footer__inner"><div class="ae-footer__brand"><a href="${path('index.html')}" aria-label="Ana Essenci - início"><picture><source media="(min-width:900px)" srcset="${path('assets/images/logos/desktop/logo-desktop.jpg')}"><img src="${path('assets/images/logos/mobile/logo-mobile.jpg')}" alt="Ana Essenci" width="1200" height="1200" loading="lazy"></picture></a><div class="ae-footer__social"><a href="${STORE.whatsappLink}" target="_blank" rel="noopener" aria-label="WhatsApp da Ana Essenci" class="ae-icon-link">${contactIcon('whatsapp',28)}</a><a href="mailto:${STORE.email}" aria-label="E-mail da Ana Essenci" class="ae-icon-link">${contactIcon('gmail',28)}</a></div></div><div class="ae-footer__contact"><h2>Atendimento</h2><a href="${STORE.whatsappLink}" target="_blank" rel="noopener" class="ae-contact-link">${contactIcon('whatsapp',28)}<span><strong>WhatsApp</strong><span>(62) 99839-0546</span></span></a><a href="mailto:${STORE.email}" class="ae-contact-link">${contactIcon('gmail',28)}<span><strong>Gmail</strong><span>${STORE.email}</span></span></a></div><nav class="ae-footer__nav ae-footer__nav--explore" aria-label="Explore"><h2>Explore</h2><a href="${path('feminino.html')}">Perfumes femininos</a><a href="${path('masculino.html')}">Perfumes masculinos</a><a href="${path('unissex.html')}">Perfumes unissex</a><a href="${path('kits.html')}">Presentes</a><a href="${path('index.html')}#mais-vendidos">Mais vendidos</a><a href="${path('index.html')}#marcas">Marcas</a></nav><nav class="ae-footer__nav ae-footer__nav--info" aria-label="Informações"><h2>Informações</h2><a href="${path('pages/como-comprar.html')}">Como comprar</a><a href="${path('pages/politica-entrega.html')}">Entrega</a><a href="${path('pages/politica-trocas.html')}">Trocas e devoluções</a><a href="${path('pages/politica-privacidade.html')}">Privacidade</a><a href="${path('pages/perguntas-frequentes.html')}">Dúvidas frequentes</a></nav><div class="ae-footer__payment"><h2>Pagamento</h2><span>${contactIcon('pix',26)} Pix via Mercado Pago</span></div></div><div class="ae-footer__legal"><span>CNPJ ${STORE.cnpj}</span><span>© 2027 Ana Essenci. Todos os direitos reservados.</span></div></footer>`; }
 function bindAeVitrine() { const vitrine = $('ae-vitrine'); if (!vitrine) return; const resolveProduct = detail => state.products.find(product => product.id === detail?.catalogId || product.id === detail?.id); vitrine.addEventListener('ae:selecionar', event => { const product = resolveProduct(event.detail); if (product) state.selectedProductId = product.id; }); vitrine.addEventListener('ae:favorito', event => { const id = event.detail?.id; if (!id) return; const active = getFavorites().includes(id); if (Boolean(event.detail.ativo) !== active) toggleFavorite(id); updateStoreState(); }); vitrine.addEventListener('ae:adicionar', event => { const product = resolveProduct(event.detail); const price = Number(product?.sale_price ?? product?.price); const canPurchase = !LOCAL_PREVIEW && product?.available === true && Number.isFinite(price); if (!canPurchase) { event.preventDefault(); return; } addToCart(product); updateStoreState(); openDrawer('cart'); }); vitrine.addEventListener('ae:abrir', event => { event.preventDefault(); if (event.detail === 'fav') openDrawer('favorites'); if (event.detail === 'sacola') openDrawer('cart'); if (event.detail === 'busca') $('[data-search-panel]').hidden = false; }); }
 function openDrawer(type) { closeMobileNavigation(); const drawer = $('[data-store-drawer]'); const backdrop = $('[data-drawer-close]'); if (!drawer) return; drawer.dataset.drawerType = type; drawer.setAttribute('aria-hidden', 'false'); drawer.classList.add('is-open'); backdrop.hidden = false; $('[data-drawer-title]').textContent = type === 'cart' ? 'Sua sacola' : 'Favoritos'; if (type === 'cart') renderCart(); else renderFavorites(); }
 function closeDrawer() { const drawer = $('[data-store-drawer]'); const backdrop = $('[data-drawer-close]'); drawer?.classList.remove('is-open'); drawer?.setAttribute('aria-hidden', 'true'); if (backdrop) backdrop.hidden = true; }
@@ -183,7 +233,7 @@ function renderFamilies(products) {
   if (empty) empty.hidden = cards.some(card => !card.hidden) || !!grid.querySelector('[data-family-fallback]');
 }
 async function renderReviews() { const grid = $('[data-reviews-grid]'); if (!grid) return; if (LOCAL_PREVIEW) { grid.replaceChildren(make('p', 'empty-note', 'Avaliações reais permanecem condicionadas ao cadastro e aprovação em produção.')); return; } const { supabase } = await getSupabaseModule(); const { data, error } = await supabase.from('reviews').select('*').eq('published', true).order('created_at', { ascending: false }).limit(6); if (error || !data?.length) { grid.replaceChildren(make('p', 'empty-note', 'As avaliações reais serão exibidas após cadastro e aprovação no painel administrativo.')); return; } grid.replaceChildren(...data.map(review => { const card = make('article', 'review-card'); card.append(make('span', 'review-card__rating', `${'★'.repeat(Number(review.rating || 5))}`), make('p', '', review.content), make('strong', '', review.customer_name)); return card; })); }
-function createFeaturedCard(product) {
+function createFeaturedCard(product, popular = false) {
   const article = make('article', 'product-card featured-card');
   article.dataset.productId = product.id;
   const detailUrl = path('produto.html?id=' + encodeURIComponent(product.id));
@@ -193,7 +243,7 @@ function createFeaturedCard(product) {
   photo.setAttribute('aria-label', 'Ver detalhes de ' + product.name);
   const image = document.createElement('img');
   const original = resolveAssetUrl(product.images?.[0] || product.main_image_url || '', ROOT);
-  const editorial = featuredImage(product);
+  const editorial = popular ? null : featuredImage(product);
   image.src = editorial ? path(editorial) : original;
   image.alt = product.name || 'Perfume';
   image.loading = 'lazy'; image.decoding = 'async';
@@ -240,33 +290,35 @@ function createFeaturedCard(product) {
     // Reaproveita a sacola existente, com o valor válido realmente exibido no card.
     addToCart({ ...product, sale_price: price }); updateStoreState(); openDrawer('cart');
   });
-  actions.append(details, buy); body.append(actions); article.append(media, body);
+  actions.append(details); if (!LOCAL_PREVIEW) actions.append(buy); body.append(actions); article.append(media, body);
   return article;
 }
 
-function featuredUnavailable(message) {
-  const rail = $('[data-home-products="featured"]');
-  const status = $('[data-featured-status]');
+function showcaseUnavailable(section, message) {
+  if (!section) return;
+  const rail = $('[data-home-products]', section), status = $('[data-featured-status]', section);
   if (!rail || !status) return;
   rail.hidden = true; rail.setAttribute('aria-busy', 'false');
-  const toolbar = $('[data-featured-toolbar]'); if (toolbar) toolbar.hidden = true;
+  const toolbar = $('[data-featured-toolbar]', section); if (toolbar) toolbar.hidden = true;
   status.textContent = message; status.hidden = false;
 }
-
-function renderFeatured(products) {
-  const rail = $('[data-home-products="featured"]');
+function featuredUnavailable(message) {
+  showcaseUnavailable($('#destaques'), message);
+}
+function renderShowcase(section, selection, popular = false) {
+  if (!section) return;
+  const rail = $('[data-home-products]', section);
   if (!rail) return;
-  const selection = selectFeaturedProducts(products, LOCAL_PREVIEW);
   if (!selection.length) {
-    featuredUnavailable(LOCAL_PREVIEW ? 'Nenhum perfume da curadoria encontrado na prévia.' : 'Nossa próxima seleção de perfumes está em preparação.');
+    showcaseUnavailable(section, 'Seleção de produtos em preparação.');
     return;
   }
-  const status = $('[data-featured-status]'), toolbar = $('[data-featured-toolbar]');
-  const filters = $('[data-featured-filters]'), controls = $('[data-featured-controls]');
-  const prev = $('[data-featured-prev]'), next = $('[data-featured-next]');
-  const labels = { feminino: 'Femininos', masculino: 'Masculinos', unissex: 'Unissex' };
+  const status = $('[data-featured-status]', section), toolbar = $('[data-featured-toolbar]', section);
+  const filters = $('[data-featured-filters]', section), controls = $('[data-featured-controls]', section);
+  const prev = $('[data-featured-prev]', section), next = $('[data-featured-next]', section);
+  const labels = { masculino:'Masculinos', feminino:'Femininos', unissex:'Unissex', kit:'Kits e presentes' };
   const categories = Object.keys(labels).filter(category => selection.some(product => product.category === category));
-  let active = 'all';
+  let active = popular ? categories[0] : 'all';
   const sync = () => {
     if (!controls || !prev || !next || !toolbar) return;
     const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
@@ -276,7 +328,7 @@ function renderFeatured(products) {
   };
   const render = () => {
     const chosen = active === 'all' ? selection : selection.filter(product => product.category === active);
-    rail.replaceChildren(...chosen.map(createFeaturedCard));
+    rail.replaceChildren(...chosen.map(product => createFeaturedCard(product, popular)));
     rail.hidden = false; rail.scrollLeft = 0; rail.setAttribute('aria-busy', 'false');
     if (status) { status.textContent = ''; status.hidden = true; }
     if (filters) [...filters.querySelectorAll('button')].forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.featuredFilter === active)));
@@ -284,12 +336,12 @@ function renderFeatured(products) {
     requestAnimationFrame(sync);
   };
   if (filters) {
-    filters.hidden = categories.length < 2;
+    filters.hidden = categories.length < 2 || !categories.length;
     filters.replaceChildren();
-    if (categories.length > 1) [['all','Todos'], ...categories.map(category => [category, labels[category]])].forEach(([category, label]) => {
-      const btn = make('button', 'featured-filter', label);
-      btn.type = 'button'; btn.dataset.featuredFilter = category; btn.setAttribute('aria-pressed', String(category === active));
-      btn.addEventListener('click', () => { if (active !== category) { active = category; render(); } });
+    if (categories.length > 1) (popular ? categories.map(category=>[category,labels[category]]) : [['all','Todos'], ...categories.map(category=>[category,labels[category]])]).forEach(([category,label]) => {
+      const btn = make('button','featured-filter',label); btn.type='button';
+      btn.dataset.featuredFilter=category; btn.setAttribute('aria-pressed',String(category===active));
+      btn.addEventListener('click', () => { if(active!==category) { active=category; render(); } });
       filters.append(btn);
     });
   }
@@ -301,17 +353,23 @@ function renderFeatured(products) {
     rail.scrollBy({ left: direction * step * count, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   prev?.addEventListener('click', () => move(-1)); next?.addEventListener('click', () => move(1));
-  rail.addEventListener('scroll', sync, { passive: true });
+  rail.addEventListener('scroll',sync,{passive:true});
   if ('ResizeObserver' in window) new ResizeObserver(sync).observe(rail);
-  else window.addEventListener('resize', sync);
+  else window.addEventListener('resize',sync);
   render();
 }
+function renderFeatured(products) {
+  renderShowcase($('#destaques'), selectFeaturedProducts(products, LOCAL_PREVIEW));
+}
+function renderPopular(products) {
+  renderShowcase($('#mais-vendidos'), selectPopularProducts(products, LOCAL_PREVIEW), true);
+}
 
-function setupHome(products) { state.products = products; renderFeatured(products); renderCards($('[data-home-products="kits"]'), products.filter(product => productVisible(product) && product.category === 'kit').slice(0, 4), LOCAL_PREVIEW ? 'Kits e presentes em preparação.' : 'Nenhum kit foi publicado ainda.'); renderBrands(products); renderFamilies(products.filter(productVisible)); renderReviews(); }
+function setupHome(products) { state.products = products; renderFeatured(products); renderPopular(products); renderCards($('[data-home-products="kits"]'), products.filter(product => productVisible(product) && product.category === 'kit').slice(0, 4), LOCAL_PREVIEW ? 'Kits e presentes em preparação.' : 'Nenhum kit foi publicado ainda.'); renderBrands(products); renderFamilies(products.filter(productVisible)); renderReviews(); }
 async function loadLocalPreviewProducts() { const response = await fetch(path('assets/data/catalog.local.json'), { cache: 'no-store' }); if (!response.ok) throw new Error('Catálogo local de pré-visualização indisponível'); const products = await response.json(); return products.filter(product => product.developmentOnly === true && Array.isArray(product.images) && product.images.length).map(enrichOlfactoryProduct); }
 async function loadPublicProducts() { if (LOCAL_PREVIEW) return loadLocalPreviewProducts(); const { supabase, normalizePublicProduct } = await getSupabaseModule(); const { data, error } = await supabase.from('products').select('*').eq('published', true).eq('review_status', 'approved').order('created_at', { ascending: false }); if (error) throw error; return (data || []).map(normalizePublicProduct); }
 function addCanonical() { if (!$('link[rel="canonical"]')) { const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = `https://anaessenci.com.br${location.pathname.replace(/index\.html$/, '')}`; document.head.append(canonical); } }
 function setupRevealAnimations() { const targets = $$('[data-reveal]'); if (!targets.length) return; document.body.classList.add('reveal-ready'); const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; const lowPower = navigator.connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2); if (reduced || lowPower || !('IntersectionObserver' in window)) { targets.forEach(target => target.classList.add('is-revealed')); return; } const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; entry.target.classList.add('is-revealed'); observer.unobserve(entry.target); }), { rootMargin: '0px 0px -8% 0px', threshold: .12 }); targets.forEach((target, index) => { target.style.setProperty('--reveal-delay', `${Math.min(index * 60, 180)}ms`); observer.observe(target); }); }
-function hydrateStaticIcons() { $$('[data-lucide-static]').forEach(element => { const name = element.dataset.lucideStatic; element.innerHTML = name === 'whatsapp' || name === 'gmail' ? contactIcon(name,24) : icon(name,22); }); }
+function hydrateStaticIcons() { $$('[data-lucide-static]').forEach(element => { const name = element.dataset.lucideStatic; element.innerHTML = ['whatsapp','gmail','pix'].includes(name) ? contactIcon(name,24) : icon(name,22); }); }
 
-document.body.classList.toggle('is-local-preview', LOCAL_PREVIEW); window.addEventListener('anaessenci:state', updateStoreState); renderShell(); renderFooter(); setupNewsletter(); bindAeVitrine(); hydrateStaticIcons(); setupRevealAnimations(); addCanonical(); const page = document.body.dataset.page; if (['home', 'category', 'brand', 'kits'].includes(page)) loadPublicProducts().then(products => page === 'home' ? setupHome(products) : setupCatalogPagePaginated(products)).catch(error => { console.error(error); if (page === 'home') featuredUnavailable('Não foi possível carregar os destaques. Tente novamente mais tarde.'); $('[data-runtime-error]')?.removeAttribute('hidden'); }); else updateStoreState();
+document.body.classList.toggle('is-local-preview', LOCAL_PREVIEW); window.addEventListener('anaessenci:state', updateStoreState); renderShell(); renderFooter(); setupMediaProtection(); setupNewsletter(); bindAeVitrine(); hydrateStaticIcons(); setupRevealAnimations(); addCanonical(); const page = document.body.dataset.page; if (['home', 'category', 'brand', 'kits'].includes(page)) loadPublicProducts().then(products => page === 'home' ? setupHome(products) : setupCatalogPagePaginated(products)).catch(error => { console.error(error); if (page === 'home') { featuredUnavailable('Não foi possível carregar os destaques. Tente novamente mais tarde.'); showcaseUnavailable($('#mais-vendidos'),'Não foi possível carregar os produtos. Tente novamente mais tarde.'); } $('[data-runtime-error]')?.removeAttribute('hidden'); }); else updateStoreState();

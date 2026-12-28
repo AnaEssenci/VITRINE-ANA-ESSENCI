@@ -5,7 +5,7 @@ const P=[['malbec','masculino-oboticario-malbec-malbec-tradicional','Malbec Trad
 const K={floratta:.86,'far-away':.8,black:.9,club6:.84,iconique:.92,essencial:.9,victorie:.92,scapin:.92};
 const I={menu:'M3 7h18M3 12h18M3 17h12',busca:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',fav:'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 019-1 4.5 4.5 0 019 1C21 12 19 15 12 20z',sacola:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2'};
 const ic=k=>`<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`,cl=v=>Math.max(0,Math.min(1,v));
-const CSS=`:host{display:block;position:relative;height:100svh;min-height:620px;max-height:1000px;overflow:hidden;background:#fff;color:#111;font:14px Manrope,sans-serif}*{box-sizing:border-box;margin:0}
+const CSS=`:host{display:block;position:relative;height:100svh;min-height:620px;max-height:1000px;overflow:hidden;background:#fff;color:#111;font:14px Manrope,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}*{box-sizing:border-box;margin:0}img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
 #bg,#tom{position:absolute;inset:0;background:center top/cover}#bg{-webkit-mask-image:linear-gradient(#000 80%,transparent)}
 #tom{opacity:.5;mix-blend-mode:multiply;transition:background-color 1.1s;-webkit-mask-image:radial-gradient(ellipse 60% 48% at 50% 38%,#0003,#000)}
 header{position:absolute;inset:0 0 auto;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 12px}:host([sem-cabecalho]) header{display:none}header div:last-child{justify-content:flex-end}header div{display:flex}#logo{width:min(38vw,230px)}
