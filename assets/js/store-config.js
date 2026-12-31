@@ -15,7 +15,7 @@ export const STORE = {
   freeShipping: 'Entrega em mãos gratuita em Nerópolis, quando combinada',
   localDelivery: 'Entrega em mãos gratuita em Nerópolis – GO',
   deliveryTime: 'Prazo e modalidade combinados no atendimento',
-  payment: 'Pagamento via Pix por link do Mercado Pago',
+  payment: 'Pagamento por Pix, cartão ou dinheiro',
   orderChannel: 'Finalização dos pedidos pelo WhatsApp'
 };
 
