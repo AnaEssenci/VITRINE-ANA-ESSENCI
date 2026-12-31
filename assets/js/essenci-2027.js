@@ -63,7 +63,7 @@ function productLink(p,cls='',title=''){const a=link(title,productUrl(p.id),cls)
 function buildCard(p){
  const c=el('article','product-card'),media=el('div','product-media');
  const a=productLink(p,'product-link');a.setAttribute('aria-label','Ver detalhes de '+p.name);const img=image(photo(p),p.name);
- img.onerror=()=>{img.hidden=true;if(!$('.missing-image',a))a.append(el('span','missing-image','Foto indisponível nesta visualização'))};if(!photo(p))img.hidden=true;
+ const original=asset(p.images?.[0]||p.main_image_url||'');let fallback=false;img.onerror=()=>{if(!fallback&&original&&original!==photo(p)){fallback=true;img.src=original;return}img.hidden=true;if(!$('.missing-image',a))a.append(el('span','missing-image','Foto indisponível'))};if(!photo(p)){img.hidden=true;a.append(el('span','missing-image','Foto indisponível'))}
  a.append(img);media.append(a,favoriteButton(p));
  if(productOffer(p)){const offer=productOffer(p);const deadline=new Date(offer.endsAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'});media.append(el('span','product-badge','Oferta até '+deadline));}
  const info=el('div','product-info'),name=el('h3');name.append(productLink(p,'',p.name));info.append(el('div','brand',p.brand||'Ana Essenci'),name);if(p.volume)info.append(el('p','volume',p.volume));info.append(priceBlock(p));

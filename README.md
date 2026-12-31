@@ -1,6 +1,6 @@
 # Ana Essenci
 
-Vitrine estática mobile e desktop em HTML, CSS e JavaScript, hospedável no GitHub Pages. A reconstrução na branch de aprovação não muda o domínio de produção.
+Vitrine estática mobile e desktop em HTML, CSS e JavaScript, hospedável no GitHub Pages. O domínio oficial usa o repositório principal. A vitrine está em revisão comercial, sem pagamento automático ou confirmação de estoque.
 
 ## Estrutura
 - `index.html`, `catalogo.html`, categorias, marcas, produto e páginas de ajuda: rotas existentes.
