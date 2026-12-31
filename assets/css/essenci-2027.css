@@ -361,14 +361,35 @@ h1,h2,.ae-product-info h2,.shelf-heading h3,.scent-tile h3,.studio-info h1,.stud
 .ae-bottle img[src*="lily-"]{--ratio:103cqh;--trim:8.8%;
  clip-path:polygon(0 0,100% 0,100% 85%,78% 89%,68% 90.5%,50% 91.2%,32% 90.5%,22% 89%,0 85%)}
 @media (max-width:649px){
- #ae-stage{height:122vw;background:var(--paper)}
+ #ae-stage{height:106vw;background:var(--paper)}
  #ae-stage .ae-watermark,#ae-stage .ae-halo,#ae-stage .ae-ribbon{display:none}
  #ae-stage::before{background:url('../ae-vitrine/seda-mobile.webp') center/100% auto no-repeat;opacity:.46}
  #ae-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(var(--paper),transparent 15%,transparent 85%,var(--paper) 100%)}
- #ae-stage .ae-bottle{width:57vw;max-width:none;height:90vw;bottom:10%;--b-tilt:0deg;touch-action:pan-y}
+ #ae-stage .ae-bottle{width:41vw;max-width:none;height:66vw;bottom:14%;--b-tilt:0deg;touch-action:pan-y}
  #ae-stage .ae-bottle::before{bottom:-1.8%;height:3.6%;left:15%;right:15%}
  #ae-stage .ae-stage-arrow{width:42px;height:42px;bottom:3%;top:auto}
- #ae-stage video{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:auto;pointer-events:none;z-index:4;transition:opacity .18s}
- #ae-stage .film-wait,#ae-stage.film-on .ae-bottles{opacity:0}
+ #ae-stage .ae-stage-arrow{transform:none;bottom:1%}
+ #ae-stage .ae-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+ #ae-stage .ae-halo{display:block;position:absolute;inset:0;width:auto;height:auto;transform:none;background:radial-gradient(ellipse closest-side,#fffef7 12%,#ffda902e 65%,transparent 100%);pointer-events:none;opacity:.72;z-index:1}
+ #ae-stage.ae-solo .ae-bottle.is-current img{scale:1.31;transition:none}
+ #ae-stage.ae-solo .ae-bottle:not(.is-current){opacity:0;pointer-events:none}
+ #ae-stage.ae-dawn .ae-bottle.is-current img{animation:ae-pullback 3.6s both}
+ #ae-stage.ae-dawn .ae-bottle:not(.is-current):not(.is-out){animation:ae-unfold 1.15s 2.36s cubic-bezier(.2,.7,.24,1) both;pointer-events:auto}
+ #ae-stage.ae-dawn .ae-halo{animation:ae-flare 3.6s both}
+ #ae-stage .ae-bottle.is-out{visibility:hidden;opacity:0;transition:opacity .22s ease,transform .64s cubic-bezier(.22,.7,.26,1),visibility 0s .22s}
 }
-@media (min-width:650px){#ae-stage video{display:none}}
+@keyframes ae-pullback{
+ 0%{scale:1.31;filter:brightness(.76)}
+ 35%,60%{scale:1.35;filter:brightness(1.15) drop-shadow(0 0 11px #ffcc7d88)}
+ 96%,100%{scale:1;filter:none}
+}
+@keyframes ae-unfold{
+ from{opacity:0;translate:calc(-1 * var(--b-x)) 6%;scale:.73}
+ 32%{opacity:1}
+ to{opacity:1;translate:0 0;scale:1}
+}
+@keyframes ae-flare{
+ 0%{opacity:.2;scale:.55}
+ 58%{opacity:1;scale:1.34;filter:saturate(1.6)}
+ 100%{opacity:.72;scale:1}
+}
