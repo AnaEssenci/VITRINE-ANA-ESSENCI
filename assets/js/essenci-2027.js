@@ -23,18 +23,9 @@ const num=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const byName=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
 const labels={all:'Todas as fragrâncias',feminino:'Perfumes femininos',masculino:'Perfumes masculinos',unissex:'Perfumes unissex',kit:'Kits e presentes'};
-const P=[
-{file:'malbec',id:'masculino-oboticario-malbec-malbec-tradicional',name:'Malbec Tradicional',brand:'O Boticário',category:'masculino'},
-{file:'floratta',id:'feminino-oboticario-floratta-floratta-red',name:'Floratta Red',brand:'O Boticário',category:'feminino'},
-{file:'essencial',id:'masculino-natura-essencial-essencial-tradicional',name:'Essencial Tradicional',brand:'Natura',category:'masculino'},
-{file:'victorie',id:'feminino-eudora-la-victorie-la-victorie-intense',name:'La Victorie Intense',brand:'Eudora',category:'feminino'},
-{file:'iconique',id:'masculino-oui-iconique-001',name:'Iconique 001',brand:'O.U.i',category:'masculino'},
-{file:'scapin',id:'feminino-oui-scapin-245-eau-de-parfum-75ml',name:'Scapin 245',brand:'O.U.i',category:'feminino'},
-{file:'club6',id:'masculino-eudora-club-6-club-6-voyage',name:'Club 6 Voyage',brand:'Eudora',category:'masculino'},
-{file:'luna',id:'feminino-natura-luna-luna-absoluta',name:'Luna Absoluta',brand:'Natura',category:'feminino'},
-{file:'black',id:'masculino-avon-black-essential-black-essential-dark',name:'Black Essential Dark',brand:'Avon',category:'masculino'},
-{file:'far-away',id:'feminino-avon-far-away-far-away-beyond',name:'Far Away Beyond',brand:'Avon',category:'feminino'}
-];const curated=new Map(P.map(x=>[x.id,x])),kitIds=['kit-masculino-kit-malbec-3-itens','kit-feminino-kit-lily-acetinados-3-itens','kit-feminino-kit-coffee-woman-seduction-2-itens'];
+const P=[{"file":"malbec","id":"masculino-oboticario-malbec-malbec-tradicional","name":"Malbec Tradicional","brand":"O Boticário","category":"masculino","display":"Malbec Tradicional"},{"file":"feminino-oboticario-lily-lily-tradicional","id":"feminino-oboticario-lily-lily-tradicional","name":"Lily Tradicional","brand":"O Boticário","category":"feminino","display":"Lily Eau de Parfum"},{"file":"masculino-oboticario-zaad-zaad-tradicional","id":"masculino-oboticario-zaad-zaad-tradicional","name":"Zaad Tradicional","brand":"O Boticário","category":"masculino","display":"Zaad Tradicional"},{"file":"feminino-natura-luna-luna-classico","id":"feminino-natura-luna-luna-classico","name":"Luna Classico","brand":"Natura","category":"feminino","display":"Luna Clássico"},{"file":"essencial","id":"masculino-natura-essencial-essencial-tradicional","name":"Essencial Tradicional","brand":"Natura","category":"masculino","display":"Essencial Tradicional"},{"file":"feminino-eudora-la-victorie-la-victorie-tradicional","id":"feminino-eudora-la-victorie-la-victorie-tradicional","name":"La Victorie Tradicional","brand":"Eudora","category":"feminino","display":"La Victorie Tradicional"},{"file":"masculino-eudora-club-6-club-6-tradicional","id":"masculino-eudora-club-6-club-6-tradicional","name":"Club 6 Tradicional","brand":"Eudora","category":"masculino","display":"Club 6 Tradicional"},{"file":"feminino-oui-l-amour-esse-142","id":"feminino-oui-l-amour-esse-142","name":"L Amour Esse 142","brand":"O.U.i","category":"feminino","display":"L’Amour-Esse 142"},{"file":"iconique","id":"masculino-oui-iconique-001","name":"Iconique 001","brand":"O.U.i","category":"masculino","display":"Iconique 001"},{"file":"feminino-avon-far-away-far-away-original","id":"feminino-avon-far-away-far-away-original","name":"Far Away Original","brand":"Avon","category":"feminino","display":"Far Away Original"}];
+const featuredMale=["masculino-oboticario-malbec-malbec-tradicional","masculino-oboticario-zaad-zaad-tradicional","masculino-natura-essencial-essencial-tradicional","masculino-eudora-club-6-club-6-tradicional","masculino-oui-iconique-001","masculino-natura-kaiak-kaiak-tradicional","masculino-avon-black-essential-black-essential-dark","masculino-avon-segno-segno-original","masculino-oboticario-botica-214-214-african-sunrise","masculino-oui-desir-parisien-750"],featuredFemale=["feminino-oboticario-lily-lily-tradicional","feminino-natura-luna-luna-classico","feminino-eudora-la-victorie-la-victorie-tradicional","feminino-oui-l-amour-esse-142","feminino-avon-far-away-far-away-original","feminino-oboticario-floratta-floratta-red","feminino-natura-ilia-ilia-tradicional","feminino-oui-scapin-245-eau-de-parfum-75ml","feminino-eudora-imensi-imensi-tradicional","feminino-avon-attraction-attraction-desire"];
+const curated=new Map([...P,...[{"file":"floratta","id":"feminino-oboticario-floratta-floratta-red","name":"Floratta Red","brand":"O Boticário","category":"feminino"},{"file":"victorie","id":"feminino-eudora-la-victorie-la-victorie-intense","name":"La Victorie Intense","brand":"Eudora","category":"feminino"},{"file":"scapin","id":"feminino-oui-scapin-245-eau-de-parfum-75ml","name":"Scapin 245 Eau De Parfum 75ml","brand":"O.U.i","category":"feminino"},{"file":"club6","id":"masculino-eudora-club-6-club-6-voyage","name":"Club 6 Voyage","brand":"Eudora","category":"masculino"},{"file":"luna","id":"feminino-natura-luna-luna-absoluta","name":"Luna Absoluta","brand":"Natura","category":"feminino"},{"file":"black","id":"masculino-avon-black-essential-black-essential-dark","name":"Black Essential Dark","brand":"Avon","category":"masculino"},{"file":"far-away","id":"feminino-avon-far-away-far-away-beyond","name":"Far Away Beyond","brand":"Avon","category":"feminino"}]].map(x=>[x.id,x])),kitIds=['kit-masculino-kit-malbec-3-itens','kit-feminino-kit-lily-acetinados-3-itens','kit-feminino-kit-coffee-woman-seduction-2-itens'];
 let catalog=Array.isArray(window.AE_PREVIEW_CATALOG)?window.AE_PREVIEW_CATALOG:[];
 let config=window.AE_PREVIEW_CONFIG||{offerProducts:[]},ready=false;
 const lookup=id=>catalog.find(p=>p.id===id)||curated.get(id);
@@ -63,7 +54,7 @@ function productLink(p,cls='',title=''){const a=link(title,productUrl(p.id),cls)
 function buildCard(p){
  const c=el('article','product-card'),media=el('div','product-media');
  const a=productLink(p,'product-link');a.setAttribute('aria-label','Ver detalhes de '+p.name);const img=image(photo(p),p.name);
- const original=asset(p.images?.[0]||p.main_image_url||'');let fallback=false;img.onerror=()=>{if(!fallback&&original&&original!==photo(p)){fallback=true;img.src=original;return}img.hidden=true;if(!$('.missing-image',a))a.append(el('span','missing-image','Foto indisponível'))};if(!photo(p)){img.hidden=true;a.append(el('span','missing-image','Foto indisponível'))}
+ const alternatives=[...new Set([...(p.images||[]).map(asset),asset(p.main_image_url)].filter(x=>x&&x!==photo(p)))];img.onerror=()=>{if(alternatives.length){img.src=alternatives.shift();return}img.hidden=true;if(!$('.missing-image',a))a.append(el('span','missing-image','Foto indisponível'))};if(!photo(p)){img.hidden=true;a.append(el('span','missing-image','Foto indisponível'))}
  a.append(img);media.append(a,favoriteButton(p));
  if(productOffer(p)){const offer=productOffer(p);const deadline=new Date(offer.endsAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'});media.append(el('span','product-badge','Oferta até '+deadline));}
  const info=el('div','product-info'),name=el('h3');name.append(productLink(p,'',p.name));info.append(el('div','brand',p.brand||'Ana Essenci'),name);if(p.volume)info.append(el('p','volume',p.volume));info.append(priceBlock(p));
@@ -74,7 +65,7 @@ let filter=params.get('categoria')||document.body.dataset.category||'all';
 if(!labels[filter])filter='all';
 let brand=params.get('marca')||document.body.dataset.brand||'all',kitGender=document.body.dataset.kitGender||'',line='all',sort='featured',query='',limit=16;
 const brandSelect=$('#brand-filter'),lineSelect=$('#line-filter');
-function baseProducts(){const full=catalog.length?catalog:P;const ids=filter==='kit'?kitIds:P.map(p=>p.id);const chosen=ids.map(id=>full.find(p=>p.id===id)).filter(Boolean),seen=new Set(chosen.map(p=>p.id));return [...chosen,...full.filter(p=>!seen.has(p.id))].filter(p=>(filter==='all'||p.category===filter)&&(!kitGender||filter!=='kit'||p.kit_gender===kitGender||p.id.startsWith('kit-'+kitGender)))}
+function baseProducts(){const full=catalog.length?catalog:P;const ids=filter==='kit'?kitIds:filter==='masculino'?featuredMale:filter==='feminino'?featuredFemale:[...P.map(p=>p.id),...featuredMale,...featuredFemale].filter((id,i,a)=>a.indexOf(id)===i);const chosen=ids.map(id=>full.find(p=>p.id===id)).filter(Boolean),seen=new Set(chosen.map(p=>p.id));return [...chosen,...full.filter(p=>!seen.has(p.id))].filter(p=>(filter==='all'||p.category===filter)&&(!kitGender||filter!=='kit'||p.kit_gender===kitGender||p.id.startsWith('kit-'+kitGender)))}
 function products(){let rows=baseProducts().filter(p=>(brand==='all'||norm(p.brand)===norm(brand))&&(line==='all'||p.line===line)&&(!query||norm([p.name,p.brand,p.line].join(' ')).includes(norm(query.trim()))));if(sort==='name')rows.sort(byName);if(sort==='price')rows.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity)||byName(a,b));return rows}
 function options(select,values,first,selected){if(!select)return;select.replaceChildren(new Option(first,'all'),...values.map(v=>new Option(v,v)));select.value=values.includes(selected)?selected:'all'}
 function refreshFilters(){if(!brandSelect)return;const full=catalog.length?catalog:P;const brands=[...new Set(full.map(p=>p.brand).filter(Boolean))].sort();options(brandSelect,brands,'Todas as marcas',brand);brand=brandSelect.value;const lines=[...new Set(baseProducts().filter(p=>brand==='all'||norm(p.brand)===norm(brand)).map(p=>p.line).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));options(lineSelect,lines,'Todas as linhas',line);line=lineSelect.value;$('#kit-field').hidden=filter!=='kit';$('#kit-filter').value=kitGender;$$('[data-filter]').forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});const active=$('#active-filters');active.replaceChildren(...[brand!=='all'?brand:'',line!=='all'?line:'',kitGender?'Kits '+kitGender+'s':'',query?'Busca: '+query:''].filter(Boolean).map(t=>el('span','',t)));active.hidden=!active.children.length;}
@@ -88,11 +79,16 @@ $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.
 $('#clear-filters')?.addEventListener('click',()=>{brand='all';line='all';kitGender='';query='';$('#catalog-search').value='';rerender()});
 $('#gallery-more')?.addEventListener('click',()=>{limit+=16;renderGallery()});
 const searchArea=$('.gallery-search');
+$('.catalog-search-toggle')?.addEventListener('click',e=>{searchArea.hidden=!searchArea.hidden;e.currentTarget.setAttribute('aria-expanded',String(!searchArea.hidden));if(!searchArea.hidden)$('#catalog-search').focus()});
 $('#catalog-search')?.addEventListener('input',e=>{query=e.target.value;rerender()});
 if(matchMedia('(max-width:899px)').matches&&$('#filter-panel'))$('#filter-panel').open=false;
-let featureGender='masculino';
-function refreshOffers(){const host=$('#featured-grid');if(!host)return;const list=P.filter(p=>p.category===featureGender).map(p=>lookup(p.id)).filter(Boolean);host.replaceChildren(...list.map(buildCard));$$('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.feature===featureGender)));sync()}
-$$('[data-feature]').forEach(b=>b.addEventListener('click',()=>{featureGender=b.dataset.feature;refreshOffers()}));
+function refreshOffers(){
+ for(const [selector,ids] of [['#male-rail',featuredMale],['#female-rail',featuredFemale],['#gift-rail',kitIds]]){
+ const host=$(selector);if(!host)continue;
+ const list=ids.map(lookup).filter(Boolean);host.replaceChildren(...list.map(buildCard));
+ }sync()
+}
+$$('[data-rail]').forEach(b=>b.addEventListener('click',()=>{const rail=document.getElementById(b.dataset.rail);if(!rail)return;const card=rail.querySelector('.product-card');rail.scrollBy({left:Number(b.dataset.direction)*(card?card.getBoundingClientRect().width+12:rail.clientWidth),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
 $$('.nav-group').forEach(e=>e.addEventListener('toggle',()=>{if(e.open)$$('.nav-group').forEach(n=>{if(n!==e)n.open=false})}));
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-group'))$$('.nav-group[open]').forEach(n=>n.open=false)});
 /* Product studio: isolated real photographs, theme, honest data, quantity and related fragrances. */
@@ -131,7 +127,7 @@ function resultRow(p,removable=false,cartItem=null){const row=el('div','drawer-r
  else if(removable)row.append(button('Remover','remove',()=>toggleFav(p.id)));return row;
 }
 function renderDrawer(view){drawer.dataset.view=view;drawerContent.replaceChildren();$('#drawer-title').textContent={menu:'Explore',search:'Buscar perfumes',favorites:'Seus favoritos',cart:'Sua sacola'}[view]||'Ana Essenci';
- if(view==='menu'){const menu=el('nav','drawer-menu');const item=(t,u)=>{const a=link(t,url(u));a.append(iconEl('arrow'));return a};const group=(title,items)=>{const d=el('details'),sm=el('summary','',title),body=el('div');sm.append(iconEl('chevron'));items.forEach(([t,u])=>body.append(link(t,url(u))));d.append(sm,body);return d};const brands=[['O Boticário','oboticario'],['Eudora','eudora'],['O.U.i','oui'],['Natura','natura'],['Avon','avon']];menu.append(item('Catálogo completo','catalogo.html'),group('Femininos',[['Todos os femininos','feminino.html'],...brands.map(([t])=>[t,'feminino.html?marca='+encodeURIComponent(t)])]),group('Masculinos',[['Todos os masculinos','masculino.html'],...brands.map(([t])=>[t,'masculino.html?marca='+encodeURIComponent(t)])]),item('Unissex','unissex.html'),group('Presentes',[['Todos os kits','kits.html'],['Kits femininos','kits-femininos.html'],['Kits masculinos','kits-masculinos.html']]),item('Mais vendidos','index.html#mais-vendidos'),group('Marcas',[['Todas as marcas','index.html#marcas'],...brands.map(([t,k])=>[t,'marca-'+k+'.html'])]),group('Ajuda',[['Como comprar','pages/como-comprar.html'],['Entrega e pagamento','pages/politica-entrega.html'],['Trocas e devoluções','pages/politica-trocas.html'],['Contato','pages/contato.html']]));drawerContent.append(menu);return}
+ if(view==='menu'){const menu=el('nav','drawer-menu');const item=(t,u)=>{const a=link(t,url(u));a.append(iconEl('arrow'));return a};const group=(title,items)=>{const d=el('details'),sm=el('summary','',title),body=el('div');sm.append(iconEl('chevron'));items.forEach(([t,u])=>body.append(link(t,url(u))));d.append(sm,body);return d};const brands=[['O Boticário','oboticario'],['Eudora','eudora'],['O.U.i','oui'],['Natura','natura'],['Avon','avon']];menu.append(item('Início','index.html'),item('Catálogo completo','catalogo.html'),group('Femininos',[['Todos os femininos','feminino.html'],...brands.map(([t])=>[t,'feminino.html?marca='+encodeURIComponent(t)])]),group('Masculinos',[['Todos os masculinos','masculino.html'],...brands.map(([t])=>[t,'masculino.html?marca='+encodeURIComponent(t)])]),item('Unissex','unissex.html'),group('Presentes',[['Todos os kits','kits.html'],['Kits femininos','kits-femininos.html'],['Kits masculinos','kits-masculinos.html']]),item('Mais vendidos','index.html#mais-vendidos'),group('Marcas',[['Todas as marcas','index.html#marcas'],...brands.map(([t,k])=>[t,'marca-'+k+'.html'])]),group('Ajuda',[['Como comprar','pages/como-comprar.html'],['Entrega e pagamento','pages/politica-entrega.html'],['Trocas e devoluções','pages/politica-trocas.html'],['Contato','pages/contato.html']]));drawerContent.append(menu);return}
  if(view==='search'){const field=el('div','drawer-search');field.append(iconEl('search'));const input=el('input');input.type='search';input.placeholder='Nome, marca ou linha';input.setAttribute('aria-label','Pesquisar catálogo');field.append(input);const results=el('div');results.setAttribute('aria-live','polite');const search=()=>{const q=norm(input.value.trim());const found=q?(catalog.length?catalog:P).filter(p=>norm([p.name,p.brand,p.line].join(' ')).includes(q)):P.map(p=>lookup(p.id));results.replaceChildren(el('p','drawer-note',q?found.length+' resultado(s)':'Fragrâncias da nossa seleção'));results.append(...found.slice(0,28).map(p=>resultRow(p)));if(found.length>28)results.append(link('Ver catálogo completo',url('catalogo.html'),'text-link'))};input.addEventListener('input',search);drawerContent.append(field,results);search();return}
  if(view==='favorites'){const found=favs().map(lookup).filter(Boolean);if(!found.length)drawerContent.append(el('p','drawer-note','Salve os perfumes que você gostou tocando no coração.'),link('Explorar perfumes',url('catalogo.html'),'btn secondary'));else drawerContent.append(...found.map(p=>resultRow(p,true)));return}
  if(view==='cart'){const rows=cart();if(!rows.length){drawerContent.append(el('p','drawer-note','Sua sacola está vazia. Escolha seus perfumes para receber uma consulta de valores e disponibilidade.'),link('Escolher perfumes',url('catalogo.html'),'btn secondary'));return}
@@ -155,44 +151,35 @@ async function boot(){
  ready=true;renderGallery();refreshOffers();sync();if(detailHost)renderStudio(detailHost,new URLSearchParams(location.search).get('id'),false);if(drawer.open)renderDrawer(drawer.dataset.view);
 }
 boot();
-/* Vitrine cinematográfica, sem vídeo de abertura e sem dependências externas.
-   A luz é uma faixa tridimensional projetada em duas superfícies Canvas;
-   os frascos são as dez fotografias oficiais já existentes no catálogo. */
+
+/* Original user-supplied translucent light ribbon; the effect plays once
+   per page load. Photos and the shopping interface stay interactive. */
 function initVitrine(){
- const stage=$('#ae-stage'), host=$('#ae-bottles');if(!stage||!host)return;
- const section=stage.closest('.ae-showcase'), pagination=$('#ae-pagination'),detail=$('#ae-detail');
- const front=$('.ae-light-front',stage),back=$('.ae-light-back',stage);
- const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
- const canvases=[back,front],contexts=canvases.map(c=>c.getContext('2d'));
- let selected=0,opening=false,raf=0,w=0,h=0,visible=true,started=0,pointer=null,lastSwipe=0,introPending=true;
+ const stage=$('#ae-stage'),host=$('#ae-bottles');if(!stage||!host)return;
+ const dots=$('#ae-pagination'),detail=$('#ae-detail'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let selected=0,w=0,h=0,pointer=null,lastSwipe=-1000,opening=false,timers=[];
  const items=P.map((p,i)=>{
-  const b=button('','ae-bottle',()=>{if(performance.now()-lastSwipe<350)return;if(i===selected){finish();openStudio(p.id,b)}else select(i)});
-  const im=image(cutout(p),p.name);im.loading='eager';im.decoding='async';if(i===0)im.fetchPriority='high';
-  b.append(im);b.setAttribute('aria-label','Selecionar '+p.name);
-  const dot=button('','',()=>select(i));dot.setAttribute('aria-label',p.name);pagination.append(dot);
-  return {b,dot,p,im};
+  const b=button('','ae-bottle',()=>{if(performance.now()-lastSwipe<350)return;finish();if(i===selected)openStudio(p.id,b);else select(i)});
+  const im=image(cutout(p),p.display||p.name);im.loading='eager';im.decoding='async';if(!i)im.fetchPriority='high';
+  im.onerror=()=>{const real=lookup(p.id);if(real?.images?.[0]&&im.src!==asset(real.images[0])){im.onerror=null;im.src=asset(real.images[0])}};
+  b.append(im);
+  const dot=button('','',()=>select(i));dot.setAttribute('aria-label',p.display||p.name);dots.append(dot);
+  return{b,dot,p,im};
  });
  host.replaceChildren(...items.map(x=>x.b));
- function dimensions(){
-  const rect=stage.getBoundingClientRect();w=rect.width;h=rect.height;
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  canvases.forEach((c,i)=>{if(!contexts[i])return;c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));contexts[i].setTransform(dpr,0,0,dpr,0,0)});
-  layout();
- }
  function relative(i){let d=(i-selected+P.length)%P.length;if(d>P.length/2)d-=P.length;return d}
- function layout(){
-  const narrow=w<630,mid=w<1020,max=narrow?1:mid?2:3;
+ function position(){
+  const r=stage.getBoundingClientRect();w=r.width;h=r.height;
+  const narrow=w<620,medium=w<1050,max=narrow?1:2;
   items.forEach(({b,dot,p},i)=>{
    const d=relative(i),k=Math.abs(d),dir=Math.sign(d),out=k>max;
-   const distance=narrow?Math.min(w*.315,155):mid?[0,w*.225,w*.40][Math.min(k,2)]:[0,w*.18,w*.32,w*.435][Math.min(k,3)];
-   const scale=[1,.70,.55,.43][Math.min(k,3)]*(narrow&&k?0.90:1);
+   const distance=narrow?Math.min(w*.31,160):medium?[0,w*.25,w*.42][Math.min(k,2)]:[0,w*.215,w*.405][Math.min(k,2)];
    b.style.setProperty('--b-x',(dir*distance)+'px');
-   b.style.setProperty('--b-y',(-h*[0,.045,.09,.13][Math.min(k,3)])+'px');
-   b.style.setProperty('--b-scale',String(scale));
-   b.style.setProperty('--b-opacity',out?'0':String([1,1,.90,.77][Math.min(k,3)]));
-   b.style.setProperty('--b-tilt',String(dir*[0,4,7,9][Math.min(k,3)])+'deg');
-   b.style.zIndex=String(9-k);b.classList.toggle('is-current',k===0);b.classList.toggle('is-out',out);
-   b.tabIndex=out?-1:0;b.setAttribute('aria-hidden',String(out));b.setAttribute('aria-label',k===0?'Ver detalhes de '+p.name:'Selecionar '+p.name);
+   b.style.setProperty('--b-y',(-h*[0,.022,.06][Math.min(k,2)])+'px');
+   b.style.setProperty('--b-scale',String([1,narrow?.65:.75,.57][Math.min(k,2)]));
+   b.style.setProperty('--b-tilt',String(dir*[0,3,6][Math.min(k,2)])+'deg');
+   b.style.zIndex=String(8-k);b.classList.toggle('is-current',k===0);b.classList.toggle('is-out',out);
+   b.tabIndex=out?-1:0;b.setAttribute('aria-hidden',String(out));b.setAttribute('aria-label',k===0?'Ver detalhes de '+(p.display||p.name):'Selecionar '+(p.display||p.name));
    dot.setAttribute('aria-current',String(k===0));
   });
  }
@@ -200,112 +187,34 @@ function initVitrine(){
   const p=lookup(P[selected].id)||P[selected];
   $('#ae-index').textContent=String(selected+1).padStart(2,'0');
   $('#ae-product-brand').textContent=p.brand;
-  $('#ae-product-name').textContent=p.name;
+  $('#ae-product-name').textContent=P[selected].display||p.name;
   $('#ae-product-category').textContent=(p.category==='masculino'?'Perfume masculino':'Perfume feminino')+' · '+(price(p)?money(price(p)):'Valor sob consulta');
   detail.href=productUrl(p.id);detail.dataset.productId=p.id;
  }
- function clear(){contexts.forEach(c=>c&&c.clearRect(0,0,w,h))}
  function finish(){
-  introPending=false;opening=false;cancelAnimationFrame(raf);raf=0;clear();
+  timers.forEach(clearTimeout);timers=[];opening=false;stage.classList.remove('ae-playing','ae-preparing');
   items.forEach(x=>x.b.classList.remove('is-arriving'));
  }
- function select(i){
-  finish();selected=(i+P.length)%P.length;layout();caption();
-  if(!reduce.matches)$('#ae-product-name').animate?.([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'ease-out'});
+ function select(i){finish();selected=(i+P.length)%P.length;position();caption();if(!reduce.matches)$('#ae-product-name').animate?.([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'})}
+ function start(){
+  if(!opening)return;
+  stage.classList.remove('ae-preparing');stage.classList.add('ae-playing');
+  items.forEach(({b},i)=>{if(i!==0)timers.push(setTimeout(()=>b.classList.remove('is-arriving'),2330+Math.abs(relative(i))*215))});
+  timers.push(setTimeout(finish,4050));
  }
- // A espiral ascende em perspectiva: a metade posterior passa atrás do
- // frasco e a metade anterior tem reflexos estreitos, com largura variável.
- const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
- const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
- function curve(t){
-  const a=-2.55+t*TAU*1.55;
-  const radius=Math.min(w*.275,h*.35)*(1-.36*t);
-  return {x:w*.5+Math.cos(a)*radius,y:h*(.795-.60*t)+Math.sin(a)*h*.058,z:Math.sin(a)};
- }
- function paintLight(t){
-  clear();if(t<.08||t>3.35||!w||!h)return;
-  const progress=clamp((t-.08)/2.40,0,1.20),end=Math.min(1,progress),start=Math.max(0,progress-.66);
-  const fade=1-smooth((t-2.50)/.85),step=.007;
-  const size=Math.max(1,Math.min(1.55,h/340));
-  // Each small segment is shaded across its width, rather than drawing a
-  // flat SVG line. The inner cream highlight and warm edge give depth.
-  if(end>start&&fade>0){
-   for(let u=start;u<end;u+=step){
-    const v=Math.min(end,u+step),a=curve(u),b=curve(v),mid=(u+v)/2,z=(a.z+b.z)/2;
-    const ctx=contexts[z<0?0:1];if(!ctx)continue;
-    const taper=Math.sin(Math.PI*clamp((mid-start)/Math.max(.001,end-start)));
-    const depth=.70+.30*(z+1)/2, half=(1.0+5.9*taper)*size*depth;
-    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-    const opacity=fade*Math.pow(Math.max(0,taper),.33)*(.72+.28*(z+1)/2);
-    const gradient=ctx.createLinearGradient(a.x-nx*half,a.y-ny*half,a.x+nx*half,a.y+ny*half);
-    gradient.addColorStop(0,'rgba(141,83,30,'+(opacity*.18)+')');
-    gradient.addColorStop(.13,'rgba(173,106,43,'+(opacity*.87)+')');
-    gradient.addColorStop(.43,'rgba(244,195,111,'+(opacity*.96)+')');
-    gradient.addColorStop(.56,'rgba(255,248,221,'+opacity+')');
-    gradient.addColorStop(.72,'rgba(217,164,88,'+(opacity*.85)+')');
-    gradient.addColorStop(1,'rgba(158,103,46,'+(opacity*.15)+')');
-    ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(a.x-nx*half,a.y-ny*half);ctx.lineTo(b.x-nx*half,b.y-ny*half);ctx.lineTo(b.x+nx*half,b.y+ny*half);ctx.lineTo(a.x+nx*half,a.y+ny*half);ctx.closePath();ctx.fill();
-    // A second hairline of light rides along the metallic ribbon.
-    ctx.beginPath();ctx.moveTo(a.x+nx*half*.1,a.y+ny*half*.1);ctx.lineTo(b.x+nx*half*.1,b.y+ny*half*.1);
-    ctx.strokeStyle='rgba(255,246,215,'+(opacity*.83)+')';ctx.lineWidth=.8*size;ctx.stroke();
-   }
-   // Soft, warm glare at the moving leading tip, not a large opaque blob.
-   const head=curve(end),ctx=contexts[head.z<0?0:1];
-   if(ctx){
-    const alpha=fade*(1-smooth((progress-.98)/.17));
-    const gr=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,21*size);
-    gr.addColorStop(0,'rgba(255,252,234,'+alpha+')');gr.addColorStop(.19,'rgba(252,218,147,'+(alpha*.7)+')');gr.addColorStop(1,'rgba(211,150,58,0)');
-    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(head.x,head.y,21*size,0,TAU);ctx.fill();
-    ctx.fillStyle='rgba(255,255,247,'+alpha+')';ctx.beginPath();ctx.arc(head.x,head.y,1.7*size,0,TAU);ctx.fill();
-   }
-  }
-  // Deterministic, fine floating gold dust: no emoji, confetti or flicker.
-  for(let i=0;i<54;i++){
-   const phase=((i*0.61803398875)%1),birth=.15+phase*2.15,age=t-birth;
-   if(age<0||age>1.20)continue;
-   const pt=curve(clamp((birth-.08)/2.40)),angle=i*2.399963,spread=(7+17*((i*17)%13)/13)*age;
-   const x=pt.x+Math.cos(angle)*spread,y=pt.y+Math.sin(angle)*spread-age*14;
-   const alpha=Math.sin(Math.PI*age/1.2)*(.35+.55*((i*7)%11)/11)*fade;
-   const c=contexts[pt.z<0?0:1];if(!c)continue;
-   const radius=(.45+((i*19)%9)/9)*size;
-   c.fillStyle='rgba(170,113,46,'+(alpha*.68)+')';c.beginPath();c.arc(x,y,radius,0,TAU);c.fill();
-   if(i%9===0){c.fillStyle='rgba(255,249,218,'+alpha+')';c.beginPath();c.arc(x,y,radius*.58,0,TAU);c.fill()}
-  }
- }
- function frame(now){
-  if(!opening||!visible||document.hidden){finish();return}
-  const elapsed=(now-started)/1000;
-  items.forEach(({b},i)=>{const k=Math.abs(relative(i));if(!k||elapsed>=1.83+k*.21)b.classList.remove('is-arriving')});
-  paintLight(elapsed);
-  if(elapsed<3.6)raf=requestAnimationFrame(frame);else finish();
- }
- function replay(){
-  finish();selected=0;layout();caption();if(reduce.matches||!visible||!contexts.every(Boolean))return;
-  items.forEach(({b},i)=>{if(i!==0)b.classList.add('is-arriving')});
-  items[0].im.animate?.([{transform:'scale(.965)',filter:'brightness(1.03) drop-shadow(2px 8px 7px #69482e20)'},{transform:'scale(1)',filter:'brightness(1) drop-shadow(2px 11px 7px #69482e32)'}],{duration:1600,easing:'cubic-bezier(.2,.75,.2,1)'});
-  $('.ae-product-info',section)?.animate?.([{opacity:.68,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,delay:1750,easing:'ease-out',fill:'backwards'});
-  opening=true;started=performance.now();raf=requestAnimationFrame(frame);
- }
- $('#ae-prev').hidden=false;$('#ae-next').hidden=false;$('#ae-add').hidden=false;$('#ae-replay').hidden=reduce.matches;
+ $('#ae-prev').hidden=false;$('#ae-next').hidden=false;$('#ae-add').hidden=false;
  $('#ae-prev').addEventListener('click',()=>select(selected-1));$('#ae-next').addEventListener('click',()=>select(selected+1));
- $('#ae-replay').addEventListener('click',replay);
  $('#ae-add').addEventListener('click',()=>{finish();addCart(lookup(P[selected].id)||P[selected],1)});
  detail.addEventListener('click',finish);
  stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(selected+(e.key==='ArrowRight'?1:-1))}});
  stage.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ae-stage-arrow'))return;pointer={x:e.clientX,y:e.clientY,id:e.pointerId}});
  stage.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){lastSwipe=performance.now();select(selected+(dx<0?1:-1))}});
  stage.addEventListener('pointercancel',()=>pointer=null);
- const onReduce=()=>{$('#ae-replay').hidden=reduce.matches;if(reduce.matches)finish()};
- reduce.addEventListener?.('change',onReduce);
- if('ResizeObserver'in window)new ResizeObserver(dimensions).observe(stage);else window.addEventListener('resize',dimensions);
- if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)finish()},{threshold:.03}).observe(stage);
+ reduce.addEventListener?.('change',()=>{if(reduce.matches)finish()});
+ if('ResizeObserver'in window)new ResizeObserver(position).observe(stage);else window.addEventListener('resize',position);
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)finish()},{threshold:.03}).observe(stage);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
- dimensions();caption();
- if(!reduce.matches&&contexts.every(Boolean))items.forEach(({b},i)=>{if(i!==0)b.classList.add('is-arriving')});
- const start=()=>{if(introPending&&!reduce.matches&&selected===0&&visible)replay();else finish()};
- // Malbec is visible immediately (also in the no-JS HTML fallback).
- if(items[0].im.complete)requestAnimationFrame(start);
- else {let launched=false;const begin=()=>{if(launched)return;launched=true;start()};items[0].im.addEventListener('load',begin,{once:true});setTimeout(begin,600)}
+ position();caption();
+ if(!reduce.matches&&stage.getBoundingClientRect().top<innerHeight){opening=true;stage.classList.add('ae-preparing');items.forEach(({b},i)=>{if(i!==0)b.classList.add('is-arriving')});requestAnimationFrame(()=>requestAnimationFrame(start))}
 }
 initVitrine();
-
