@@ -45,6 +45,11 @@ const cart=()=>read(CART).filter(x=>x&&typeof x.id==='string'&&Number(x.quantity
 let toastTimer=0;
 function toast(t){const n=$('.toast');if(!n)return;n.textContent=t;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2300)}
 function sync(){const fs=favs(),count=cart().reduce((a,x)=>a+x.quantity,0);$$('[data-fav-count]').forEach(e=>{e.hidden=!fs.length;e.textContent=fs.length});$$('[data-cart-count]').forEach(e=>{e.hidden=!count;e.textContent=count});$$('[data-favorite-id]').forEach(e=>{const on=fs.includes(e.dataset.favoriteId);e.classList.toggle('is-fav',on);e.setAttribute('aria-pressed',String(on));e.setAttribute('aria-label',on?'Remover dos favoritos':'Adicionar aos favoritos')})}
+$('[data-clear-local]')?.addEventListener('click',()=>{
+ if(!confirm('Apagar todos os favoritos e itens da sacola deste navegador?'))return;
+ try{for(const key of [FAV,CART]){localStorage.removeItem(key);delete memory[key]}sync();$('[data-clear-result]').textContent='A sacola e os favoritos deste navegador foram apagados.'}
+ catch{$('[data-clear-result]').textContent='Não foi possível acessar o armazenamento. Use as configurações do navegador para limpar os dados do site.'}
+});
 function toggleFav(id){const old=favs(),on=old.includes(id);save(FAV,on?old.filter(x=>x!==id):[...old,id]);sync();toast(on?'Removido dos favoritos.':'Salvo nos favoritos.');if(drawer.open&&drawer.dataset.view==='favorites')renderDrawer('favorites')}
 function addCart(p,quantity=1){const rows=cart(),i=rows.findIndex(x=>x.id===p.id),q=Math.min(99,Math.max(1,Math.floor(Number(quantity)||1)));if(i>=0)rows[i].quantity=Math.min(99,rows[i].quantity+q);else rows.push({id:p.id,name:p.name,brand:p.brand,price:price(p),image:p.images?.[0]||'',quantity:q});save(CART,rows);sync();toast('Adicionado à sua sacola de consulta.');if(drawer.open&&drawer.dataset.view==='cart')renderDrawer('cart')}
 function updateCart(id,delta){const rows=cart().map(x=>x.id===id?{...x,quantity:Math.min(99,x.quantity+delta)}:x).filter(x=>x.quantity>0);save(CART,rows);sync();renderDrawer('cart')}
@@ -63,12 +68,12 @@ function buildCard(p){
 const params=new URLSearchParams(location.search);
 let filter=params.get('categoria')||document.body.dataset.category||'all';
 if(!labels[filter])filter='all';
-let brand=params.get('marca')||document.body.dataset.brand||'all',kitGender=document.body.dataset.kitGender||'',line='all',family=params.get('perfil')||'all',sort='featured',query='',limit=16;
+let brand=params.get('marca')||document.body.dataset.brand||'all',kitGender=document.body.dataset.kitGender||'',line='all',family=params.get('perfil')||'all',sort='featured',query=params.get('busca')||'',limit=16;
 const brandSelect=$('#brand-filter'),lineSelect=$('#line-filter'),familySelect=$('#family-filter');
 const scents=['Florais','Cítricos','Amadeirados','Doces','Aromáticos','Frutais'];
 const scentAsset={'Florais':'florais','Cítricos':'citricos','Amadeirados':'amadeirados','Doces':'doces','Aromáticos':'aromaticos','Frutais':'frutais'};
 function baseProducts(){const full=catalog.length?catalog:P;const ids=filter==='kit'?kitIds:filter==='masculino'?featuredMale:filter==='feminino'?featuredFemale:[...P.map(p=>p.id),...featuredMale,...featuredFemale].filter((id,i,a)=>a.indexOf(id)===i);const chosen=ids.map(id=>full.find(p=>p.id===id)).filter(Boolean),seen=new Set(chosen.map(p=>p.id));return [...chosen,...full.filter(p=>!seen.has(p.id))].filter(p=>(filter==='all'||p.category===filter)&&(!kitGender||filter!=='kit'||p.kit_gender===kitGender||p.id.startsWith('kit-'+kitGender)))}
-function products(){let rows=baseProducts().filter(p=>(brand==='all'||norm(p.brand)===norm(brand))&&(line==='all'||p.line===line)&&(family==='all'||p.scent_profiles?.includes(family))&&(!query||norm([p.name,p.brand,p.line,p.family,...(p.scent_profiles||[])].join(' ')).includes(norm(query.trim()))));if(sort==='name')rows.sort(byName);if(sort==='price')rows.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity)||byName(a,b));return rows}
+function products(){let rows=baseProducts().filter(p=>(brand==='all'||norm(p.brand)===norm(brand))&&(line==='all'||p.line===line)&&(family==='all'||p.scent_profiles?.includes(family))&&(!query||norm([p.name,p.brand,p.line,p.family,p.notes_highlights,p.notes_top,p.notes_heart,p.notes_base,...(p.scent_profiles||[])].join(' ')).includes(norm(query.trim()))));if(sort==='name')rows.sort(byName);if(sort==='price')rows.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity)||byName(a,b));return rows}
 function options(select,values,first,selected){if(!select)return;select.replaceChildren(new Option(first,'all'),...values.map(v=>new Option(v,v)));select.value=values.includes(selected)?selected:'all'}
 function refreshFilters(){if(!brandSelect)return;if(!ready&&!catalog.length)return;const full=baseProducts();const brands=[...new Set(full.map(p=>p.brand).filter(Boolean))].sort();options(brandSelect,brands,'Todas as marcas',brand);brand=brandSelect.value;const lines=[...new Set(baseProducts().filter(p=>brand==='all'||norm(p.brand)===norm(brand)).map(p=>p.line).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));options(lineSelect,lines,'Todas as linhas',line);line=lineSelect.value;if(familySelect){const available=scents.filter(f=>full.some(p=>p.scent_profiles?.includes(f)));options(familySelect,ready?available:scents,'Todos os perfis',family);family=familySelect.value;familySelect.disabled=filter==='kit';}$('#kit-field').hidden=filter!=='kit';$('#kit-filter').value=kitGender;$$('[data-filter]').forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});const active=$('#active-filters');active.replaceChildren(...[brand!=='all'?brand:'',line!=='all'?line:'',family!=='all'?family:'',kitGender?'Kits '+kitGender+'s':'',query?'Busca: '+query:''].filter(Boolean).map(t=>el('span','',t)));active.hidden=!active.children.length;}
 function renderGallery(){const grid=$('#gallery-grid');if(!grid)return;refreshFilters();const list=products();$('#gallery-heading').textContent=brand!=='all'?brand:filter==='all'?'Catálogo de perfumes':labels[filter];$('#gallery-count').textContent=ready?list.length+' '+(list.length===1?'produto':'produtos'):'Carregando catálogo…';grid.replaceChildren(...list.slice(0,limit).map(buildCard));if(!list.length){const empty=el('div','empty',ready?('Nenhum produto encontrado. Tente outro filtro ou consulte a loja.'):'Carregando catálogo…');if(ready){empty.append(el('br'),external(link('Falar com a loja',contactUrl('Olá! Gostaria de ajuda para escolher um perfume em Nerópolis.'),'btn secondary')))}grid.append(empty)}$('#gallery-more').hidden=list.length<=limit;sync()}
@@ -83,6 +88,7 @@ $('#clear-filters')?.addEventListener('click',()=>{brand='all';line='all';family
 $('#gallery-more')?.addEventListener('click',()=>{limit+=16;renderGallery()});
 const searchArea=$('.gallery-search');
 $('.catalog-search-toggle')?.addEventListener('click',e=>{searchArea.hidden=!searchArea.hidden;e.currentTarget.setAttribute('aria-expanded',String(!searchArea.hidden));if(!searchArea.hidden)$('#catalog-search').focus()});
+if(query&&searchArea){searchArea.hidden=false;$('#catalog-search').value=query;$('.catalog-search-toggle')?.setAttribute('aria-expanded','true')}
 $('#catalog-search')?.addEventListener('input',e=>{query=e.target.value;rerender()});
 if(matchMedia('(max-width:899px)').matches&&$('#filter-panel'))$('#filter-panel').open=false;
 function refreshOffers(){
@@ -92,7 +98,7 @@ function refreshOffers(){
  }sync();initGiftCarousel()
 }
 let giftStarted=false;
-function initGiftCarousel(){const rail=$('#gift-rail');if(!rail||giftStarted)return;giftStarted=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)');let paused=false,last=0,auto=true;const toggle=$('#gift-pause');const setPause=()=>{if(toggle){toggle.textContent=auto?'Pausar':'Continuar';toggle.setAttribute('aria-pressed',String(!auto));}};toggle?.addEventListener('click',()=>{auto=!auto;setPause()});setPause();rail.addEventListener('pointerenter',()=>paused=true);rail.addEventListener('pointerleave',()=>paused=false);rail.addEventListener('pointerdown',()=>last=Date.now());rail.addEventListener('touchstart',()=>last=Date.now(),{passive:true});rail.addEventListener('focusin',()=>paused=true);rail.addEventListener('focusout',()=>paused=false);setInterval(()=>{if(!auto||paused||reduce.matches||document.hidden||Date.now()-last<5000)return;const r=rail.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const max=rail.scrollWidth-rail.clientWidth;if(max<4)return;const step=(rail.firstElementChild?.getBoundingClientRect().width||rail.clientWidth)+14;rail.scrollTo({left:rail.scrollLeft>=max-3?0:Math.min(max,rail.scrollLeft+step),behavior:'smooth'})},3900)}
+function initGiftCarousel(){const rail=$('#gift-rail');if(!rail||giftStarted)return;giftStarted=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)');let paused=false,last=0,auto=!reduce.matches;const toggle=$('#gift-pause');const setPause=()=>{if(toggle){toggle.textContent=auto?'Pausar':'Continuar';toggle.setAttribute('aria-pressed',String(!auto));}};toggle?.addEventListener('click',()=>{auto=!auto;setPause()});setPause();rail.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')paused=true});rail.addEventListener('pointerleave',()=>paused=false);rail.addEventListener('pointerdown',()=>last=Date.now());rail.addEventListener('touchstart',()=>last=Date.now(),{passive:true});rail.addEventListener('focusin',()=>paused=true);rail.addEventListener('focusout',()=>paused=false);setInterval(()=>{if(!auto||paused||document.hidden||Date.now()-last<5000)return;const r=rail.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const max=rail.scrollWidth-rail.clientWidth;if(max<4)return;const step=(rail.firstElementChild?.getBoundingClientRect().width||rail.clientWidth)+14;rail.scrollTo({left:rail.scrollLeft>=max-3?0:Math.min(max,rail.scrollLeft+step),behavior:reduce.matches?'auto':'smooth'})},3900)}
 $$('[data-rail]').forEach(b=>b.addEventListener('click',()=>{const rail=document.getElementById(b.dataset.rail);if(!rail)return;const card=rail.querySelector('.product-card');rail.scrollBy({left:Number(b.dataset.direction)*(card?card.getBoundingClientRect().width+12:rail.clientWidth),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
 $$('.nav-group').forEach(e=>e.addEventListener('toggle',()=>{if(e.open)$$('.nav-group').forEach(n=>{if(n!==e)n.open=false})}));
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-group'))$$('.nav-group[open]').forEach(n=>n.open=false)});
@@ -138,7 +144,7 @@ function resultRow(p,removable=false,cartItem=null){const row=el('div','drawer-r
 }
 function renderDrawer(view){drawer.dataset.view=view;drawerContent.replaceChildren();$('#drawer-title').textContent={menu:'Explore',search:'Buscar perfumes',favorites:'Seus favoritos',cart:'Sua sacola'}[view]||'Ana Essenci';
  if(view==='menu'){const menu=el('nav','drawer-menu');const item=(t,u)=>link(t,url(u));const group=(title,items)=>{const d=el('details'),sm=el('summary','',title),body=el('div');sm.append(iconEl('chevron'));items.forEach(([t,u])=>body.append(link(t,url(u))));d.append(sm,body);return d};const brands=[['O Boticário','oboticario'],['Eudora','eudora'],['O.U.i','oui'],['Natura','natura'],['Avon','avon']];menu.append(item('Início','index.html'),item('Catálogo completo','catalogo.html'),group('Femininos',[['Todos os femininos','feminino.html'],...brands.map(([t])=>[t,'feminino.html?marca='+encodeURIComponent(t)])]),group('Masculinos',[['Todos os masculinos','masculino.html'],...brands.map(([t])=>[t,'masculino.html?marca='+encodeURIComponent(t)])]),item('Unissex','unissex.html'),group('Perfis olfativos',scents.map(t=>[t,'catalogo.html?perfil='+encodeURIComponent(t)])),group('Presentes',[['Todos os kits','kits.html'],['Kits femininos','kits-femininos.html'],['Kits masculinos','kits-masculinos.html']]),item('Mais vendidos','index.html#mais-vendidos'),group('Marcas',[['Todas as marcas','index.html#marcas'],...brands.map(([t,k])=>[t,'marca-'+k+'.html'])]),group('Ajuda',[['Como comprar','pages/como-comprar.html'],['Entrega e pagamento','pages/politica-entrega.html'],['Trocas e devoluções','pages/politica-trocas.html'],['Contato','pages/contato.html']]));drawerContent.append(menu);return}
- if(view==='search'){const field=el('div','drawer-search');field.append(iconEl('search'));const input=el('input');input.type='search';input.placeholder='Nome, marca ou estilo de perfume';input.setAttribute('aria-label','Pesquisar catálogo');field.append(input);const results=el('div');results.setAttribute('aria-live','polite');const search=()=>{const q=norm(input.value.trim());const found=q?(catalog.length?catalog:P).filter(p=>norm([p.name,p.brand,p.line,p.family,...(p.scent_profiles||[])].join(' ')).includes(q)):P.map(p=>lookup(p.id));results.replaceChildren(el('p','drawer-note',q?found.length+' resultado(s)':'Fragrâncias da nossa seleção'));results.append(...found.slice(0,28).map(p=>resultRow(p)));if(found.length>28)results.append(link('Ver catálogo completo',url('catalogo.html'),'text-link'))};input.addEventListener('input',search);drawerContent.append(field,results);search();return}
+ if(view==='search'){const field=el('div','drawer-search');field.append(iconEl('search'));const input=el('input');input.type='search';input.placeholder='Nome, marca ou estilo de perfume';input.setAttribute('aria-label','Pesquisar catálogo');field.append(input);const results=el('div');results.setAttribute('aria-live','polite');const search=()=>{const q=norm(input.value.trim());const found=q?(catalog.length?catalog:P).filter(p=>norm([p.name,p.brand,p.line,p.family,p.notes_highlights,p.notes_top,p.notes_heart,p.notes_base,...(p.scent_profiles||[])].join(' ')).includes(q)):P.map(p=>lookup(p.id));results.replaceChildren(el('p','drawer-note',q?found.length+' resultado(s)':'Fragrâncias da nossa seleção'));results.append(...found.slice(0,28).map(p=>resultRow(p)));if(found.length>28)results.append(link('Ver todos os resultados',url('catalogo.html?busca='+encodeURIComponent(input.value.trim())),'text-link'))};input.addEventListener('input',search);drawerContent.append(field,results);search();return}
  if(view==='favorites'){const found=favs().map(lookup).filter(Boolean);if(!found.length)drawerContent.append(el('p','drawer-note','Salve os perfumes que você gostou tocando no coração.'),link('Explorar perfumes',url('catalogo.html'),'btn secondary'));else drawerContent.append(...found.map(p=>resultRow(p,true)));return}
  if(view==='cart'){const rows=cart();if(!rows.length){drawerContent.append(el('p','drawer-note','Sua sacola está vazia. Escolha seus perfumes para receber uma consulta de valores e disponibilidade.'),link('Escolher perfumes',url('catalogo.html'),'btn secondary'));return}
  drawerContent.append(el('p','drawer-note','Sua seleção será enviada ao atendimento para confirmação. Nenhuma cobrança acontece por aqui.'));
@@ -156,9 +162,9 @@ document.addEventListener('dragstart',e=>{if(e.target instanceof HTMLImageElemen
 window.addEventListener('storage',sync);
 async function boot(){
  renderGallery();sync();
- if(!catalog.length){try{const r=await fetch(root+'assets/data/catalog.local.json?v=2027.5');if(!r.ok)throw Error('catalog');const raw=JSON.parse((await r.text()).replace(/^\uFEFF/,''));catalog=Array.isArray(raw)?raw:[]}catch{catalog=P;console.warn('Catálogo local indisponível; seleção inicial mantida.')}} 
+ if(!catalog.length){try{const r=await fetch(root+'assets/data/catalog.local.json?v=2027.6');if(!r.ok)throw Error('catalog');const raw=JSON.parse((await r.text()).replace(/^\uFEFF/,''));catalog=Array.isArray(raw)?raw:[]}catch{catalog=P;console.warn('Catálogo local indisponível; seleção inicial mantida.')}} 
  if(!window.AE_PREVIEW_CONFIG)try{const response=await fetch(root+'assets/data/offers-local.json');if(response.ok)config=await response.json()}catch{}
- ready=true;renderGallery();refreshOffers();sync();if(detailHost)renderStudio(detailHost,new URLSearchParams(location.search).get('id'),false);if(drawer.open)renderDrawer(drawer.dataset.view);
+ ready=true;renderGallery();refreshOffers();sync();if(detailHost)renderStudio(detailHost,new URLSearchParams(location.search).get('id'),false);if(drawer.open&&drawer.dataset.view!=='search')renderDrawer(drawer.dataset.view);else if(drawer.open)$('.drawer-search input',drawer)?.dispatchEvent(new Event('input'));window.dispatchEvent(new Event('ae:catalog'));
 }
 boot();
 
@@ -170,7 +176,7 @@ function initVitrine(){
  let selected=0,w=0,h=0,pointer=null,lastSwipe=-1000,opening=false,timers=[];
  const items=P.map((p,i)=>{
   const b=button('','ae-bottle',()=>{if(performance.now()-lastSwipe<350)return;finish();if(i===selected)openStudio(p.id,b);else select(i)});
-  const im=image(cutout(p),p.display||p.name);im.loading='eager';im.decoding='async';if(!i)im.fetchPriority='high';
+  const im=(i===0&&$('.ae-initial img',host))||image(cutout(p),p.display||p.name);im.loading='eager';im.decoding='async';if(!i)im.fetchPriority='high';
   im.onerror=()=>{const real=lookup(p.id);if(real?.images?.[0]&&im.src!==asset(real.images[0])){im.onerror=null;im.src=asset(real.images[0])}};
   b.append(im);
   const dot=button('','',()=>select(i));dot.setAttribute('aria-label',p.display||p.name);dots.append(dot);
@@ -181,11 +187,11 @@ function initVitrine(){
  function relative(i){let d=(i-selected+P.length)%P.length;if(d>P.length/2)d-=P.length;return d}
  function position(){
   const r=stage.getBoundingClientRect();w=r.width;h=r.height;
-  const narrow=w<620,medium=w<1050,max=narrow?1:2;
+  if(!r.width||!r.height)return;const narrow=w<650,medium=w<1050,max=narrow?1:2;
   items.forEach(({b,dot,p},i)=>{
    const d=relative(i),k=Math.abs(d),dir=Math.sign(d),out=k>max;
-   const distance=narrow?Math.min(w*.31,160):medium?[0,w*.25,w*.42][Math.min(k,2)]:[0,w*.215,w*.405][Math.min(k,2)];
-   b.style.setProperty('--b-x',(dir*distance)+'px');
+   const distance=narrow?Math.min(w*.336,190):medium?[0,w*.219,w*.39][Math.min(k,2)]:[0,w*.205,w*.378][Math.min(k,2)];
+   b.style.setProperty('--enter-x',(dir*w*.14)+'px');b.style.setProperty('--enter-delay',(k===2?'.32s':'.12s'));b.style.setProperty('--b-x',(dir*distance)+'px');
    b.style.setProperty('--b-y',(-h*[0,.022,.06][Math.min(k,2)])+'px');
    b.style.setProperty('--b-scale',String([1,narrow?.65:.75,.57][Math.min(k,2)]));
    b.style.setProperty('--b-tilt',String(dir*[0,3,6][Math.min(k,2)])+'deg');
@@ -199,7 +205,8 @@ function initVitrine(){
   $('#ae-index').textContent=String(selected+1).padStart(2,'0');
   $('#ae-product-brand').textContent=p.brand;
   $('#ae-product-name').textContent=P[selected].display||p.name;
-  $('#ae-product-category').textContent=(p.category==='masculino'?'Perfume masculino':'Perfume feminino')+' · '+(price(p)?money(price(p)):'Valor sob consulta');
+  $('#ae-product-category').textContent=[p.family||(p.category==='masculino'?'Perfume masculino':'Perfume feminino'),price(p)?money(price(p)):'Valor sob consulta'].join(' · ');
+  const tags=$('#ae-notes');if(tags)tags.textContent=p.notes_highlights||p.notes_top||'';
   detail.href=productUrl(p.id);detail.dataset.productId=p.id;
  }
  function finish(){
@@ -219,7 +226,13 @@ function initVitrine(){
  if('ResizeObserver'in window)new ResizeObserver(position).observe(stage);else window.addEventListener('resize',position);
  
  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+ window.addEventListener('ae:catalog',caption);
  position();host.replaceChildren(...items.map(x=>x.b));caption();
- if(!reduce.matches&&!document.hidden){opening=true;stage.classList.add('ae-playing');timers.push(setTimeout(finish,3400))}
+ window.addEventListener('pageshow',position);
+ const star=el('span','ae-star');star.setAttribute('aria-hidden','true');$('.ae-ribbon-front',stage).after(star);
+ const glints=[[23,64],[61,57],[84,47],[46,33],[51,18],[70,81],[29,89],[79,38],[28,56],[60,71],[39,25],[75,74]];
+ glints.forEach(([x,y],i)=>{const a=el('i','ae-glint');a.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:'+(0.28+(100-y)*.022+i%3*.085)+'s';a.setAttribute('aria-hidden','true');stage.append(a)});
+ 
+ if(!reduce.matches&&!document.hidden){opening=true;stage.classList.add('ae-playing');timers.push(setTimeout(finish,3900))}
 }
 initVitrine();
