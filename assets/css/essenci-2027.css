@@ -347,18 +347,28 @@ h1,h2,.ae-product-info h2,.shelf-heading h3,.scent-tile h3,.studio-info h1,.stud
 @media(max-width:649px){.ae-stage{background-size:141% 100%}.ae-edition-rule,.ae-edition-rule+span{display:none}.ae-caption{padding-inline:5px}.ae-product-actions .btn{padding-inline:20px}.product-media>.product-fav{width:32px;height:32px;top:4px;right:4px}.product-info .brand{font-size:9px}.product-info .card-family{min-height:2.7em}.home-categories{gap:2px 16px}.scent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scent-tile p{font-size:11px}.home-section-heading{align-items:start;flex-wrap:wrap}.section-link{margin-left:0}.ae-product-info{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.ae-glint,.ae-star{display:none!important}.ae-halo,.product-media img,.scent-tile img{animation:none!important;transition:none!important}}
 
-/* Abertura vertical. A largura integral preserva os dois frascos das pontas. */
+/* Máscaras da base, relativas ao tamanho natural de cada foto. */
+#ae-stage .ae-bottle{container-type:size}
+#ae-stage .ae-bottle img:is([src*="club-6-"],[src*="zaad-"],[src*="la-victorie-"],[src*="lily-"]){
+ flex:none;max-width:none;height:auto;width:min(var(--span,100cqw),var(--ratio));
+ transform:translate(var(--shift,0%),var(--trim))
+}
+.ae-bottle img[src*="club-6-"]{--span:135cqw;--ratio:88cqh;--shift:-15.7%;--trim:9%;
+ clip-path:polygon(31% 0,100% 0,100% 88%,98% 90%,93% 90.7%,78% 91%,54% 91%,37% 90.6%,31% 89%)}
+.ae-bottle img[src*="zaad-"]{--ratio:53.5cqh;--trim:4.6%;clip-path:inset(0 0 4.6% round 0 0 6% 6%)}
+.ae-bottle img[src*="la-victorie-"]{--ratio:48.3cqh;--trim:1.7%;
+ clip-path:polygon(0 0,100% 0,100% 94%,77% 96%,74% 97.4%,62% 98.1%,50% 98.3%,35% 98%,25% 97.4%,22% 96%,0 94%)}
+.ae-bottle img[src*="lily-"]{--ratio:103cqh;--trim:8.8%;
+ clip-path:polygon(0 0,100% 0,100% 85%,78% 89%,68% 90.5%,50% 91.2%,32% 90.5%,22% 89%,0 85%)}
 @media (max-width:649px){
- #ae-stage{height:122vw;background:#f6f1ed url('../ae-vitrine/seda-mobile.webp') center/100% auto no-repeat}
+ #ae-stage{height:122vw;background:var(--paper)}
  #ae-stage .ae-watermark,#ae-stage .ae-halo,#ae-stage .ae-ribbon{display:none}
- #ae-stage::before{background:linear-gradient(transparent 90%,var(--paper))}
- #ae-stage .ae-bottle{width:29vw;max-width:none;height:74vw;bottom:14%;--b-tilt:0deg;touch-action:pan-y}
- #ae-stage .ae-bottle img{width:100%;height:100%;object-fit:contain}
- #ae-stage .ae-bottle::before{bottom:-1.8%;height:3.6%}
- #ae-stage .ae-stage-arrow{width:42px;height:42px;bottom:1%;top:auto}
- #ae-stage video{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:auto;pointer-events:none;z-index:5;transition:opacity .18s}
- #ae-stage .film-wait{opacity:0}
- #ae-stage.film-on .ae-bottles{opacity:0}
- #ae-stage.film-on:focus-within .ae-bottle:focus-visible{outline:2px solid #372515}
+ #ae-stage::before{background:url('../ae-vitrine/seda-mobile.webp') center/100% auto no-repeat;opacity:.46}
+ #ae-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(var(--paper),transparent 15%,transparent 85%,var(--paper) 100%)}
+ #ae-stage .ae-bottle{width:57vw;max-width:none;height:90vw;bottom:10%;--b-tilt:0deg;touch-action:pan-y}
+ #ae-stage .ae-bottle::before{bottom:-1.8%;height:3.6%;left:15%;right:15%}
+ #ae-stage .ae-stage-arrow{width:42px;height:42px;bottom:3%;top:auto}
+ #ae-stage video{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:auto;pointer-events:none;z-index:4;transition:opacity .18s}
+ #ae-stage .film-wait,#ae-stage.film-on .ae-bottles{opacity:0}
 }
 @media (min-width:650px){#ae-stage video{display:none}}

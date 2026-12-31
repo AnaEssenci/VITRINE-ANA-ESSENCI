@@ -189,7 +189,7 @@ function initVitrine(){
  function relative(i){let d=(i-selected+P.length)%P.length;if(d>P.length/2)d-=P.length;return d}
  function position(){
   const r=stage.getBoundingClientRect();w=r.width;h=r.height;
-  if(!r.width||!r.height)return;const narrow=w<650,medium=w<1050,max=2;
+  if(!r.width||!r.height)return;const narrow=w<650,medium=w<1050,max=narrow?0:2;
   items.forEach(({b,dot,p},i)=>{
    const d=relative(i),k=Math.abs(d),dir=Math.sign(d),out=k>max;
    const distance=narrow?w*[0,.251,.415][Math.min(k,2)]:medium?[0,w*.219,w*.39][Math.min(k,2)]:[0,w*.205,w*.378][Math.min(k,2)];
@@ -249,7 +249,7 @@ function initVitrine(){
     movie.classList.remove('film-wait');stage.classList.add('film-on');
    },{once:true});
    movie.addEventListener('waiting',()=>{if(movie.currentTime>0&&!movie.ended)finish()});
-   movie.src=asset(ASSETS+'abertura-mobile.mp4');
+   movie.src=asset(ASSETS+'abertura-mobile.mp4?v=9');
    stage.append(movie);
    movie.play().catch(finish);
    timers.push(setTimeout(()=>{if(movie.currentTime===0)finish()},2500));
