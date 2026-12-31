@@ -346,3 +346,19 @@ h1,h2,.ae-product-info h2,.shelf-heading h3,.scent-tile h3,.studio-info h1,.stud
 @media(min-width:900px){.wrap:not(.desktop-nav){width:min(90%,1320px)}.desktop-nav{left:max(5%,(100% - 1320px)/2);right:calc(5% + 146px)}.home-featured,.gift-section,.brands,.olfactory-section,.unisex-section{padding-block:62px}.featured-grid{column-gap:26px}.ae-caption{grid-template-columns:1fr 1.7fr 1fr}}
 @media(max-width:649px){.ae-stage{background-size:141% 100%}.ae-edition-rule,.ae-edition-rule+span{display:none}.ae-caption{padding-inline:5px}.ae-product-actions .btn{padding-inline:20px}.product-media>.product-fav{width:32px;height:32px;top:4px;right:4px}.product-info .brand{font-size:9px}.product-info .card-family{min-height:2.7em}.home-categories{gap:2px 16px}.scent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scent-tile p{font-size:11px}.home-section-heading{align-items:start;flex-wrap:wrap}.section-link{margin-left:0}.ae-product-info{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.ae-glint,.ae-star{display:none!important}.ae-halo,.product-media img,.scent-tile img{animation:none!important;transition:none!important}}
+
+/* Abertura vertical. A largura integral preserva os dois frascos das pontas. */
+@media (max-width:649px){
+ #ae-stage{height:122vw;background:#f6f1ed url('../ae-vitrine/seda-mobile.webp') center/100% auto no-repeat}
+ #ae-stage .ae-watermark,#ae-stage .ae-halo,#ae-stage .ae-ribbon{display:none}
+ #ae-stage::before{background:linear-gradient(transparent 90%,var(--paper))}
+ #ae-stage .ae-bottle{width:29vw;max-width:none;height:74vw;bottom:14%;--b-tilt:0deg;touch-action:pan-y}
+ #ae-stage .ae-bottle img{width:100%;height:100%;object-fit:contain}
+ #ae-stage .ae-bottle::before{bottom:-1.8%;height:3.6%}
+ #ae-stage .ae-stage-arrow{width:42px;height:42px;bottom:1%;top:auto}
+ #ae-stage video{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:auto;pointer-events:none;z-index:5;transition:opacity .18s}
+ #ae-stage .film-wait{opacity:0}
+ #ae-stage.film-on .ae-bottles{opacity:0}
+ #ae-stage.film-on:focus-within .ae-bottle:focus-visible{outline:2px solid #372515}
+}
+@media (min-width:650px){#ae-stage video{display:none}}
