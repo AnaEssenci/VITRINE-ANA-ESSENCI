@@ -155,3 +155,157 @@ async function boot(){
  ready=true;renderGallery();refreshOffers();sync();if(detailHost)renderStudio(detailHost,new URLSearchParams(location.search).get('id'),false);if(drawer.open)renderDrawer(drawer.dataset.view);
 }
 boot();
+/* Vitrine cinematográfica, sem vídeo de abertura e sem dependências externas.
+   A luz é uma faixa tridimensional projetada em duas superfícies Canvas;
+   os frascos são as dez fotografias oficiais já existentes no catálogo. */
+function initVitrine(){
+ const stage=$('#ae-stage'), host=$('#ae-bottles');if(!stage||!host)return;
+ const section=stage.closest('.ae-showcase'), pagination=$('#ae-pagination'),detail=$('#ae-detail');
+ const front=$('.ae-light-front',stage),back=$('.ae-light-back',stage);
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const canvases=[back,front],contexts=canvases.map(c=>c.getContext('2d'));
+ let selected=0,opening=false,raf=0,w=0,h=0,visible=true,started=0,pointer=null,lastSwipe=0,introPending=true;
+ const items=P.map((p,i)=>{
+  const b=button('','ae-bottle',()=>{if(performance.now()-lastSwipe<350)return;if(i===selected){finish();openStudio(p.id,b)}else select(i)});
+  const im=image(cutout(p),p.name);im.loading='eager';im.decoding='async';if(i===0)im.fetchPriority='high';
+  b.append(im);b.setAttribute('aria-label','Selecionar '+p.name);
+  const dot=button('','',()=>select(i));dot.setAttribute('aria-label',p.name);pagination.append(dot);
+  return {b,dot,p,im};
+ });
+ host.replaceChildren(...items.map(x=>x.b));
+ function dimensions(){
+  const rect=stage.getBoundingClientRect();w=rect.width;h=rect.height;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvases.forEach((c,i)=>{if(!contexts[i])return;c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));contexts[i].setTransform(dpr,0,0,dpr,0,0)});
+  layout();
+ }
+ function relative(i){let d=(i-selected+P.length)%P.length;if(d>P.length/2)d-=P.length;return d}
+ function layout(){
+  const narrow=w<630,mid=w<1020,max=narrow?1:mid?2:3;
+  items.forEach(({b,dot,p},i)=>{
+   const d=relative(i),k=Math.abs(d),dir=Math.sign(d),out=k>max;
+   const distance=narrow?Math.min(w*.315,155):mid?[0,w*.225,w*.40][Math.min(k,2)]:[0,w*.18,w*.32,w*.435][Math.min(k,3)];
+   const scale=[1,.70,.55,.43][Math.min(k,3)]*(narrow&&k?0.90:1);
+   b.style.setProperty('--b-x',(dir*distance)+'px');
+   b.style.setProperty('--b-y',(-h*[0,.045,.09,.13][Math.min(k,3)])+'px');
+   b.style.setProperty('--b-scale',String(scale));
+   b.style.setProperty('--b-opacity',out?'0':String([1,1,.90,.77][Math.min(k,3)]));
+   b.style.setProperty('--b-tilt',String(dir*[0,4,7,9][Math.min(k,3)])+'deg');
+   b.style.zIndex=String(9-k);b.classList.toggle('is-current',k===0);b.classList.toggle('is-out',out);
+   b.tabIndex=out?-1:0;b.setAttribute('aria-hidden',String(out));b.setAttribute('aria-label',k===0?'Ver detalhes de '+p.name:'Selecionar '+p.name);
+   dot.setAttribute('aria-current',String(k===0));
+  });
+ }
+ function caption(){
+  const p=lookup(P[selected].id)||P[selected];
+  $('#ae-index').textContent=String(selected+1).padStart(2,'0');
+  $('#ae-product-brand').textContent=p.brand;
+  $('#ae-product-name').textContent=p.name;
+  $('#ae-product-category').textContent=(p.category==='masculino'?'Perfume masculino':'Perfume feminino')+' · '+(price(p)?money(price(p)):'Valor sob consulta');
+  detail.href=productUrl(p.id);detail.dataset.productId=p.id;
+ }
+ function clear(){contexts.forEach(c=>c&&c.clearRect(0,0,w,h))}
+ function finish(){
+  introPending=false;opening=false;cancelAnimationFrame(raf);raf=0;clear();
+  items.forEach(x=>x.b.classList.remove('is-arriving'));
+ }
+ function select(i){
+  finish();selected=(i+P.length)%P.length;layout();caption();
+  if(!reduce.matches)$('#ae-product-name').animate?.([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'ease-out'});
+ }
+ // A espiral ascende em perspectiva: a metade posterior passa atrás do
+ // frasco e a metade anterior tem reflexos estreitos, com largura variável.
+ const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+ const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+ function curve(t){
+  const a=-2.55+t*TAU*1.55;
+  const radius=Math.min(w*.275,h*.35)*(1-.36*t);
+  return {x:w*.5+Math.cos(a)*radius,y:h*(.795-.60*t)+Math.sin(a)*h*.058,z:Math.sin(a)};
+ }
+ function paintLight(t){
+  clear();if(t<.08||t>3.35||!w||!h)return;
+  const progress=clamp((t-.08)/2.40,0,1.20),end=Math.min(1,progress),start=Math.max(0,progress-.66);
+  const fade=1-smooth((t-2.50)/.85),step=.007;
+  const size=Math.max(1,Math.min(1.55,h/340));
+  // Each small segment is shaded across its width, rather than drawing a
+  // flat SVG line. The inner cream highlight and warm edge give depth.
+  if(end>start&&fade>0){
+   for(let u=start;u<end;u+=step){
+    const v=Math.min(end,u+step),a=curve(u),b=curve(v),mid=(u+v)/2,z=(a.z+b.z)/2;
+    const ctx=contexts[z<0?0:1];if(!ctx)continue;
+    const taper=Math.sin(Math.PI*clamp((mid-start)/Math.max(.001,end-start)));
+    const depth=.70+.30*(z+1)/2, half=(1.0+5.9*taper)*size*depth;
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+    const opacity=fade*Math.pow(Math.max(0,taper),.33)*(.72+.28*(z+1)/2);
+    const gradient=ctx.createLinearGradient(a.x-nx*half,a.y-ny*half,a.x+nx*half,a.y+ny*half);
+    gradient.addColorStop(0,'rgba(141,83,30,'+(opacity*.18)+')');
+    gradient.addColorStop(.13,'rgba(173,106,43,'+(opacity*.87)+')');
+    gradient.addColorStop(.43,'rgba(244,195,111,'+(opacity*.96)+')');
+    gradient.addColorStop(.56,'rgba(255,248,221,'+opacity+')');
+    gradient.addColorStop(.72,'rgba(217,164,88,'+(opacity*.85)+')');
+    gradient.addColorStop(1,'rgba(158,103,46,'+(opacity*.15)+')');
+    ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(a.x-nx*half,a.y-ny*half);ctx.lineTo(b.x-nx*half,b.y-ny*half);ctx.lineTo(b.x+nx*half,b.y+ny*half);ctx.lineTo(a.x+nx*half,a.y+ny*half);ctx.closePath();ctx.fill();
+    // A second hairline of light rides along the metallic ribbon.
+    ctx.beginPath();ctx.moveTo(a.x+nx*half*.1,a.y+ny*half*.1);ctx.lineTo(b.x+nx*half*.1,b.y+ny*half*.1);
+    ctx.strokeStyle='rgba(255,246,215,'+(opacity*.83)+')';ctx.lineWidth=.8*size;ctx.stroke();
+   }
+   // Soft, warm glare at the moving leading tip, not a large opaque blob.
+   const head=curve(end),ctx=contexts[head.z<0?0:1];
+   if(ctx){
+    const alpha=fade*(1-smooth((progress-.98)/.17));
+    const gr=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,21*size);
+    gr.addColorStop(0,'rgba(255,252,234,'+alpha+')');gr.addColorStop(.19,'rgba(252,218,147,'+(alpha*.7)+')');gr.addColorStop(1,'rgba(211,150,58,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(head.x,head.y,21*size,0,TAU);ctx.fill();
+    ctx.fillStyle='rgba(255,255,247,'+alpha+')';ctx.beginPath();ctx.arc(head.x,head.y,1.7*size,0,TAU);ctx.fill();
+   }
+  }
+  // Deterministic, fine floating gold dust: no emoji, confetti or flicker.
+  for(let i=0;i<54;i++){
+   const phase=((i*0.61803398875)%1),birth=.15+phase*2.15,age=t-birth;
+   if(age<0||age>1.20)continue;
+   const pt=curve(clamp((birth-.08)/2.40)),angle=i*2.399963,spread=(7+17*((i*17)%13)/13)*age;
+   const x=pt.x+Math.cos(angle)*spread,y=pt.y+Math.sin(angle)*spread-age*14;
+   const alpha=Math.sin(Math.PI*age/1.2)*(.35+.55*((i*7)%11)/11)*fade;
+   const c=contexts[pt.z<0?0:1];if(!c)continue;
+   const radius=(.45+((i*19)%9)/9)*size;
+   c.fillStyle='rgba(170,113,46,'+(alpha*.68)+')';c.beginPath();c.arc(x,y,radius,0,TAU);c.fill();
+   if(i%9===0){c.fillStyle='rgba(255,249,218,'+alpha+')';c.beginPath();c.arc(x,y,radius*.58,0,TAU);c.fill()}
+  }
+ }
+ function frame(now){
+  if(!opening||!visible||document.hidden){finish();return}
+  const elapsed=(now-started)/1000;
+  items.forEach(({b},i)=>{const k=Math.abs(relative(i));if(!k||elapsed>=1.83+k*.21)b.classList.remove('is-arriving')});
+  paintLight(elapsed);
+  if(elapsed<3.6)raf=requestAnimationFrame(frame);else finish();
+ }
+ function replay(){
+  finish();selected=0;layout();caption();if(reduce.matches||!visible||!contexts.every(Boolean))return;
+  items.forEach(({b},i)=>{if(i!==0)b.classList.add('is-arriving')});
+  items[0].im.animate?.([{transform:'scale(.965)',filter:'brightness(1.03) drop-shadow(2px 8px 7px #69482e20)'},{transform:'scale(1)',filter:'brightness(1) drop-shadow(2px 11px 7px #69482e32)'}],{duration:1600,easing:'cubic-bezier(.2,.75,.2,1)'});
+  $('.ae-product-info',section)?.animate?.([{opacity:.68,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,delay:1750,easing:'ease-out',fill:'backwards'});
+  opening=true;started=performance.now();raf=requestAnimationFrame(frame);
+ }
+ $('#ae-prev').hidden=false;$('#ae-next').hidden=false;$('#ae-add').hidden=false;$('#ae-replay').hidden=reduce.matches;
+ $('#ae-prev').addEventListener('click',()=>select(selected-1));$('#ae-next').addEventListener('click',()=>select(selected+1));
+ $('#ae-replay').addEventListener('click',replay);
+ $('#ae-add').addEventListener('click',()=>{finish();addCart(lookup(P[selected].id)||P[selected],1)});
+ detail.addEventListener('click',finish);
+ stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(selected+(e.key==='ArrowRight'?1:-1))}});
+ stage.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ae-stage-arrow'))return;pointer={x:e.clientX,y:e.clientY,id:e.pointerId}});
+ stage.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){lastSwipe=performance.now();select(selected+(dx<0?1:-1))}});
+ stage.addEventListener('pointercancel',()=>pointer=null);
+ const onReduce=()=>{$('#ae-replay').hidden=reduce.matches;if(reduce.matches)finish()};
+ reduce.addEventListener?.('change',onReduce);
+ if('ResizeObserver'in window)new ResizeObserver(dimensions).observe(stage);else window.addEventListener('resize',dimensions);
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)finish()},{threshold:.03}).observe(stage);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+ dimensions();caption();
+ if(!reduce.matches&&contexts.every(Boolean))items.forEach(({b},i)=>{if(i!==0)b.classList.add('is-arriving')});
+ const start=()=>{if(introPending&&!reduce.matches&&selected===0&&visible)replay();else finish()};
+ // Malbec is visible immediately (also in the no-JS HTML fallback).
+ if(items[0].im.complete)requestAnimationFrame(start);
+ else {let launched=false;const begin=()=>{if(launched)return;launched=true;start()};items[0].im.addEventListener('load',begin,{once:true});setTimeout(begin,600)}
+}
+initVitrine();
+
