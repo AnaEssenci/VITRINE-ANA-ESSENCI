@@ -204,9 +204,9 @@ body{background:#fff}
 .ae-stage{height:clamp(380px,118vw,530px);max-width:1600px}
 .ae-stage::before{background:radial-gradient(ellipse at 50% 40%,#fffaf0 0%,transparent 59%),radial-gradient(ellipse at 50% 83%,#c8a57c29 0%,transparent 48%)}
 .ae-floor{display:none}.ae-watermark{top:13%;font-size:clamp(41px,10.2vw,65px);opacity:.24;color:#aa9678}
-.ae-bottle{height:75%;width:clamp(138px,43vw,226px);bottom:12%;will-change:transform;transition:transform .66s cubic-bezier(.22,.61,.36,1),opacity .34s ease}
+.ae-bottle{height:75%;width:clamp(138px,43vw,226px);bottom:12%;will-change:auto;transition:transform .66s cubic-bezier(.22,.61,.36,1),opacity .34s ease}
 .ae-bottle::before{left:0;right:0;bottom:-2%;height:5%;filter:none;background:radial-gradient(ellipse,#5b391d45 0%,#5b391d18 40%,transparent 72%)}
-.ae-bottle img,.ae-bottle.is-current img{filter:none;object-fit:contain;mix-blend-mode:multiply}
+.ae-bottle img,.ae-bottle.is-current img{filter:none;object-fit:contain;mix-blend-mode:normal}
 .ae-bottle.is-out{visibility:hidden;opacity:0;pointer-events:none}
 .ae-initial{height:75%;bottom:12%}
 .ae-playing .ae-bottle.is-current img{animation:ae-cinema-main 3.1s cubic-bezier(.22,.7,.25,1) both}
