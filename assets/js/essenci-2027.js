@@ -1,11 +1,29 @@
-/* Ana Essenci 2027 — nova interface pública. Catálogo, IDs e modo de prévia preservados. */
-const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
-const ASSETS='assets/ae-vitrine/', MATERIAL='assets/images/olfativo/';
+/* Ana Essenci 2027 — catálogo para orçamento local; não é checkout nem confirma estoque. */
+const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>Array.from(p.querySelectorAll(s));
+const root=document.body.dataset.root||'',page=document.body.dataset.page||'home';
+const ASSETS='assets/ae-vitrine/',MATERIAL='assets/images/olfativo/';
 const ICONS={
-menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',heart:'<path d="M20.3 8.6c0 4.4-8.3 9.4-8.3 9.4S3.7 13 3.7 8.6C3.7 3.7 9 2.8 12 7c3-4.2 8.3-3.3 8.3 1.6Z"/>',bag:'<path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',truck:'<path d="M3 5h11v12H3zM14 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',gift:'<path d="M3 9h18v4H3zM5 13h14v8H5zM12 9v12"/><path d="M12 9C6 9 6 3 9 3c2 0 3 3 3 6Zm0 0c6 0 6-6 3-6-2 0-3 3-3 6Z"/>',play:'<path d="m9 5 12 7-12 7Z"/>'
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',heart:'<path d="M20.3 8.6c0 4.4-8.3 9.4-8.3 9.4S3.7 13 3.7 8.6C3.7 3.7 9 2.8 12 7c3-4.2 8.3-3.3 8.3 1.6Z"/>',bag:'<path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',chevron:'<path d="m6 9 6 6 6-6"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',truck:'<path d="M3 5h11v12H3zM14 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',map:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',plus:'<path d="M12 5v14M5 12h14"/>'
 };
-function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'}
-$$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
+function icons(p=document){$$('[data-icon]',p).forEach(el=>{if(!el.firstElementChild)el.innerHTML=icon(el.dataset.icon)})}
+icons();
+function el(tag,cls='',txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function iconEl(n){const e=el('span');e.dataset.icon=n;e.innerHTML=icon(n);return e}
+function link(txt,href,cls=''){const a=el('a',cls,txt);a.href=href;return a}
+function image(src,alt='',cls=''){const i=el('img',cls);i.alt=alt;i.src=src;i.loading='lazy';i.draggable=false;return i}
+function button(txt,cls='',handler){const b=el('button',cls,txt);b.type='button';if(handler)b.addEventListener('click',handler);return b}
+function asset(path){if(!path)return '';if(/^https?:|^data:/.test(path))return path;return window.AE_PREVIEW_IMAGES?.[path]||(window.AE_PREVIEW_IMAGES?'https://anaessenci.com.br/'+path:root+path)}
+const url=p=>window.AE_PREVIEW_MODE?'https://anaessenci.com.br/'+p:root+p;
+const productUrl=id=>url('produto.html?id='+encodeURIComponent(id));
+const contactUrl=message=>'https://wa.me/5562998390546?text='+encodeURIComponent(message);
+const external=a=>{a.target='_blank';a.rel='noopener noreferrer';return a};
+const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const byName=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
+const labels={all:'Todas as fragrâncias',feminino:'Perfumes femininos',masculino:'Perfumes masculinos',unissex:'Perfumes unissex',kit:'Kits e presentes'};
+const scenes={all:['Marque presença.','Deixe sua essência.','Escolha o perfume que combina com você. Consulte os valores e combine a entrega em Nerópolis pelo WhatsApp.','amadeirado',['malbec','victorie']],feminino:['Sua presença,','sua assinatura.','Descubra fragrâncias para expressar seu jeito de ser e criar novas memórias.','floral',['floratta','scapin']],masculino:['A presença','que permanece.','Encontre uma fragrância para acompanhar os momentos que importam.','amadeirado',['malbec','essencial']],kit:['O melhor presente','é o que fica.','Encontre kits para surpreender alguém especial e combine a entrega em Nerópolis.','oriental',['club6','scapin']],unissex:['Fragrâncias','sem limites.','Consulte nossa curadoria de fragrâncias e peça sugestões pelo WhatsApp.','citrico',['iconique','scapin']]};
 const P=[
 {file:'malbec',id:'masculino-oboticario-malbec-malbec-tradicional',name:'Malbec Tradicional',brand:'O Boticário',category:'masculino',tone:'#d5bdb0',light:'#fff7ec',material:'amadeirado'},
 {file:'floratta',id:'feminino-oboticario-floratta-floratta-red',name:'Floratta Red',brand:'O Boticário',category:'feminino',tone:'#edb4b3',light:'#fff2ec',material:'floral'},
@@ -17,110 +35,127 @@ const P=[
 {file:'luna',id:'feminino-natura-luna-luna-absoluta',name:'Luna Absoluta',brand:'Natura',category:'feminino',tone:'#d4b2c5',light:'#fceff4',material:'floral'},
 {file:'black',id:'masculino-avon-black-essential-black-essential-dark',name:'Black Essential Dark',brand:'Avon',category:'masculino',tone:'#b7b3ae',light:'#f7f4ef',material:'amadeirado'},
 {file:'far-away',id:'feminino-avon-far-away-far-away-beyond',name:'Far Away Beyond',brand:'Avon',category:'feminino',tone:'#d4bdab',light:'#fcf0df',material:'oriental'}
-];
-const KIT_IDS=['kit-masculino-kit-malbec-3-itens','kit-feminino-kit-lily-acetinados-3-itens','kit-feminino-kit-coffee-woman-seduction-2-itens','kit-feminino-kit-egeo-choc-3-itens','kit-masculino-kit-kaiak-classico-masculino','kit-feminino-kit-imensi'];
-const map=new Map(P.map(p=>[p.id,p]));
-const productURL=id=>'produto.html?id='+encodeURIComponent(id);
-const bottleURL=p=>ASSETS+p.file+'.webp';
+];const curated=new Map(P.map(x=>[x.id,x])),kitIds=['kit-masculino-kit-malbec-3-itens','kit-feminino-kit-lily-acetinados-3-itens','kit-feminino-kit-coffee-woman-seduction-2-itens'];
 let catalog=Array.isArray(window.AE_PREVIEW_CATALOG)?window.AE_PREVIEW_CATALOG:[];
-let memoryFavorites=[];
-const STORAGE='ana-essenci-favorites-v1';
-function favorites(){try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.isArray(saved)?saved:[]}catch{return memoryFavorites}}
-function toggleFavorite(id){const list=favorites();const next=list.includes(id)?list.filter(x=>x!==id):[...list,id];memoryFavorites=next;try{localStorage.setItem(STORAGE,JSON.stringify(next))}catch{};window.dispatchEvent(new CustomEvent('anaessenci:state',{detail:{key:STORAGE,value:next}}));syncFavorites();if(drawer.open&&drawer.dataset.view==='favorites')renderDrawer('favorites')}
-function syncFavorites(){const fs=favorites();$$('[data-count]').forEach(e=>{e.textContent=fs.length;e.hidden=fs.length===0});$$('[data-favorite-id]').forEach(e=>{const on=fs.includes(e.dataset.favoriteId);e.classList.toggle('is-favorite',on);e.setAttribute('aria-pressed',String(on));e.setAttribute('aria-label',on?'Remover dos favoritos':'Adicionar aos favoritos')});const b=$('[data-hero-favorite]');if(b){const on=fs.includes(P[current].id);b.classList.toggle('is-favorite',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Remover ':'Adicionar ')+P[current].name+(on?' dos':' aos')+' favoritos')}}
-function create(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function productData(p){return map.get(p.id)||p}
-function getProduct(id){return catalog.find(x=>x.id===id)||map.get(id)}
-function getProductImage(p){return map.has(p.id)?bottleURL(map.get(p.id)):p.images?.[0]||p.main_image_url||''}
-function categoryLabel(c){return c==='masculino'?'Perfumaria masculina':c==='feminino'?'Perfumaria feminina':c==='unissex'?'Perfumaria unissex':'Kits e presentes'}
-function brandLabel(b){return b==='O.U.I'?'O.U.i':b||'Ana Essenci'}
-const hero=$('[data-hero]'),stage=$('#hero-stage'),rail=$('.hero-rail'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let current=0;
-rail.replaceChildren(...P.map((p,i)=>{const b=create('button');b.type='button';b.dataset.index=i;b.setAttribute('aria-label',p.name);const img=create('img');img.src=bottleURL(p);img.alt='';img.draggable=false;b.append(img);return b}));
-function showProduct(i,initial=false){
-  current=(i%P.length+P.length)%P.length;
-  const p=P[current],prev=P[(current-1+P.length)%P.length],next=P[(current+1)%P.length];
-  $('#hero-brand').textContent=p.brand.toUpperCase();
-  $('#hero-category').textContent=categoryLabel(p.category);
-  $('#hero-name').textContent=p.name;
-  $('#hero-link').href=productURL(p.id);
-  $('#hero-bottle').src=bottleURL(p);$('#hero-bottle').alt=p.name;
-  $('#hero-prev').src=bottleURL(prev);$('#hero-prev').alt=prev.name;
-  $('#hero-next').src=bottleURL(next);$('#hero-next').alt=next.name;
-  $('#hero-material').src=MATERIAL+'olfato-'+p.material+'.webp';
-  $('#hero-position').textContent=String(current+1).padStart(2,'0')+' / '+P.length;
-  hero.style.setProperty('--hero-tone',p.tone);
-  // The initial scene is architectural; subsequent scenes use our own material photography.
-  const scene=current===0?null:p.category==='feminino'?'categoria-feminino.webp':'categoria-masculino.webp';
-  if(scene)hero.style.setProperty('--hero-bg','url("assets/images/categories/'+scene+'")');else hero.style.removeProperty('--hero-bg');
-  hero.style.backgroundColor=p.tone;
-  hero.classList.toggle('hero--alternate',!!scene);
-  const buttons=$$('button',rail);buttons.forEach((b,k)=>b.setAttribute('aria-current',String(k===current)));
-  const active=buttons[current];rail.scrollTo({left:active.offsetLeft-rail.offsetLeft-(rail.clientWidth-active.clientWidth)/2,behavior:reduced.matches?'auto':'smooth'});
-  if(!initial&&!reduced.matches){finishIntro();$('#hero-bottle').animate([{transform:'translateY(13px) scale(.97)',opacity:.72},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.75,.3,1)'});stage.animate([{opacity:.75},{opacity:1}],{duration:400});}
-  syncFavorites();
-}
-$$('[data-step]').forEach(b=>b.addEventListener('click',()=>showProduct(current+Number(b.dataset.step))));
-rail.addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b)showProduct(Number(b.dataset.index))});
-$('[data-hero-favorite]').addEventListener('click',()=>toggleFavorite(P[current].id));
-stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showProduct(current+(e.key==='ArrowLeft'?-1:1))}});
-let startPoint=null,suppressClick=false;
-stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){startPoint=[e.clientX,e.clientY];suppressClick=false}});
-stage.addEventListener('pointerup',e=>{if(!startPoint)return;const dx=e.clientX-startPoint[0],dy=e.clientY-startPoint[1];startPoint=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){suppressClick=true;showProduct(current+(dx<0?1:-1));setTimeout(()=>suppressClick=false,250)}});
-stage.addEventListener('pointercancel',()=>{startPoint=null});
-stage.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
-
-// Short, silent light study. Finite lifetime, no repeated animation or GPU/CPU loop after it ends.
-const canvas=$('#hero-effects'),ctx=canvas.getContext('2d');
-let raf=0,started=false,origin=0,W=0,H=0,particles=[];
-function resizeCanvas(){const b=stage.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);W=b.width;H=b.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0)}
-function clearCanvas(){if(ctx)ctx.clearRect(0,0,W,H)}
-function finishIntro(){if(raf)cancelAnimationFrame(raf);raf=0;clearCanvas();$('#skip-intro').hidden=true;hero.classList.remove('is-intro')}
-function drawIntro(now){if(!ctx)return;const t=(now-origin)/1000;if(t>=3.25||document.hidden||reduced.matches){finishIntro();return}clearCanvas();
- const bx=$('#hero-bottle').getBoundingClientRect(),stageRect=stage.getBoundingClientRect(),cx=(bx.left+bx.right)/2-stageRect.left,top=bx.top-stageRect.top,height=bx.height,width=bx.width;
- for(const p of particles){const age=t-p.delay;if(age<0||age>p.life)continue;const f=age/p.life,angle=p.a+f*2.4,r=(width*.30+f*width*.85)*p.rad;const x=cx+Math.cos(angle)*r,y=top+height*(.90-.93*f)+Math.sin(angle)*r*.25;const alpha=Math.sin(Math.PI*f)*p.alpha*(1-Math.max(0,t-2.65)/.6);if(alpha<=0)continue;
-  const g=ctx.createRadialGradient(x,y,0,x,y,p.size*4);g.addColorStop(0,'rgba(255,248,216,'+alpha+')');g.addColorStop(.3,'rgba(226,174,94,'+(alpha*.67)+')');g.addColorStop(1,'rgba(221,167,82,0)');ctx.fillStyle=g;ctx.fillRect(x-p.size*4,y-p.size*4,p.size*8,p.size*8)}
- raf=requestAnimationFrame(drawIntro)
-}
-function beginIntro(){if(started||!ctx||reduced.matches){finishIntro();return}started=true;
- try{if(sessionStorage.getItem('ae-2027-intro')==='seen'){finishIntro();return}sessionStorage.setItem('ae-2027-intro','seen')}catch{}
- resizeCanvas();particles=Array.from({length:W<500?80:135},(_,i)=>({delay:Math.random()*.85,life:1.4+Math.random()*1.05,a:i*2.399,rad:.48+Math.random()*.7,alpha:.16+Math.random()*.5,size:.65+Math.random()*1.5}));origin=performance.now();hero.classList.add('is-intro');raf=requestAnimationFrame(drawIntro)}
-$('#skip-intro').addEventListener('click',finishIntro);window.addEventListener('resize',()=>{if(raf)resizeCanvas()});document.addEventListener('visibilitychange',()=>{if(document.hidden)finishIntro()});reduced.addEventListener?.('change',()=>{if(reduced.matches)finishIntro()});
-const focus=$('#hero-bottle');if(focus.complete)beginIntro();else{focus.addEventListener('load',beginIntro,{once:true});focus.addEventListener('error',finishIntro,{once:true})}
-
-let filter='all',limit=8;
+let config=window.AE_PREVIEW_CONFIG||{offerProducts:[]},ready=false;
+const lookup=id=>catalog.find(p=>p.id===id)||curated.get(id);
+function cutout(p){return curated.has(p.id)?asset(ASSETS+curated.get(p.id).file+'.webp'):null}
+function photo(p){return cutout(p)||asset(p.images?.[0]||p.main_image_url||'')}
+function colors(p){const c=curated.get(p.id);return c?[c.tone,c.light]:p.category==='feminino'?['#e5c9cc','#fff5f2']:p.category==='masculino'?['#d1baa3','#fff3e4']:['#d8c5a4','#fcf6e9']}
+function productOffer(p){const offers=Array.isArray(config.offerProducts)?config.offerProducts:[];return offers.find(o=>{
+ const start=Date.parse(o.startsAt),end=Date.parse(o.endsAt),now=Date.now();return o.productId===p.id&&o.enabled===true&&num(o.price)&&num(o.originalPrice)&&num(o.price)<num(o.originalPrice)&&p.published===true&&p.available===true&&p.review_status==='approved'&&Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
+})||null}
+function price(p){const offer=productOffer(p);if(offer)return num(offer.price);if(p.published!==true||p.available!==true||p.review_status!=='approved')return null;return num(p.sale_price)||num(p.price)}
+function priceBlock(p,cls='product-price'){const e=el('p',cls),v=price(p),o=productOffer(p);if(o){e.append(el('del','',money(o.originalPrice)),document.createTextNode(money(v)))}else e.textContent=v?money(v):'Valor sob consulta';return e}
+const memory={};
+function read(k){try{const val=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(val)?val:[]}catch{return memory[k]||[]}}
+function save(k,value){memory[k]=value;try{localStorage.setItem(k,JSON.stringify(value))}catch{};window.dispatchEvent(new CustomEvent('anaessenci:state',{detail:{key:k,value}}))}
+const FAV='ana-essenci-favorites-v1',CART='ana-essenci-cart-v1';
+const favs=()=>read(FAV).filter(id=>typeof id==='string');
+const cart=()=>read(CART).filter(x=>x&&typeof x.id==='string'&&Number(x.quantity)>0).map(x=>({...x,quantity:Math.max(1,Math.min(99,Math.floor(Number(x.quantity))))}));
+let toastTimer=0;
+function toast(t){const n=$('.toast');if(!n)return;n.textContent=t;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2300)}
+function sync(){const fs=favs(),count=cart().reduce((a,x)=>a+x.quantity,0);$$('[data-fav-count]').forEach(e=>{e.hidden=!fs.length;e.textContent=fs.length});$$('[data-cart-count]').forEach(e=>{e.hidden=!count;e.textContent=count});$$('[data-favorite-id]').forEach(e=>{const on=fs.includes(e.dataset.favoriteId);e.classList.toggle('is-fav',on);e.setAttribute('aria-pressed',String(on));e.setAttribute('aria-label',on?'Remover dos favoritos':'Adicionar aos favoritos')})}
+function toggleFav(id){const old=favs(),on=old.includes(id);save(FAV,on?old.filter(x=>x!==id):[...old,id]);sync();toast(on?'Removido dos favoritos.':'Salvo nos favoritos.');if(drawer.open&&drawer.dataset.view==='favorites')renderDrawer('favorites')}
+function addCart(p,quantity=1){const rows=cart(),i=rows.findIndex(x=>x.id===p.id),q=Math.min(99,Math.max(1,Math.floor(Number(quantity)||1)));if(i>=0)rows[i].quantity=Math.min(99,rows[i].quantity+q);else rows.push({id:p.id,name:p.name,brand:p.brand,price:price(p),image:p.images?.[0]||'',quantity:q});save(CART,rows);sync();toast('Adicionado à sua sacola de consulta.');if(drawer.open&&drawer.dataset.view==='cart')renderDrawer('cart')}
+function updateCart(id,delta){const rows=cart().map(x=>x.id===id?{...x,quantity:Math.min(99,x.quantity+delta)}:x).filter(x=>x.quantity>0);save(CART,rows);sync();renderDrawer('cart')}
+function removeCart(id){save(CART,cart().filter(x=>x.id!==id));sync();renderDrawer('cart')}
+function favoriteButton(p){const b=button('','product-fav',()=>toggleFav(p.id));b.dataset.favoriteId=p.id;b.innerHTML=icon('heart');b.setAttribute('aria-label','Adicionar aos favoritos');return b}
+function productLink(p,cls='',title=''){const a=link(title,productUrl(p.id),cls);a.dataset.productId=p.id;return a}
 function buildCard(p){
-  const d=productData(p),card=create('article','product-card'+(d.file?'':' kit'));card.style.setProperty('--pc-tone',d.tone||'#eadfce');card.style.setProperty('--pc-light',d.light||'#fffdf7');
-  const media=create('div','product-media'),link=create('a','product-link');link.href=productURL(d.id);link.setAttribute('aria-label','Ver detalhes de '+d.name);
-  const img=create('img');img.alt=d.name;img.src=getProductImage(p);img.loading='lazy';img.draggable=false;img.addEventListener('error',()=>{img.hidden=true;link.textContent='Imagem indisponível nesta prévia'});link.append(img);
-  const fav=create('button','product-fav');fav.type='button';fav.dataset.favoriteId=d.id;fav.innerHTML=icon('heart');fav.addEventListener('click',()=>toggleFavorite(d.id));media.append(link,fav);
-  const body=create('div','product-body');body.append(create('div','brand',brandLabel(d.brand)),create('h3','',d.name),create('p','meta','Preço a confirmar'));const details=create('a','details','Ver detalhes');details.href=productURL(d.id);body.append(details);card.append(media,body);return card;
+ const c=el('article','product-card'+(cutout(p)?'':' original')),media=el('div','product-media'),[tone,light]=colors(p);media.style.setProperty('--tone',tone);media.style.setProperty('--light',light);
+ const a=productLink(p,'product-link');a.setAttribute('aria-label','Ver detalhes de '+p.name);const img=image(photo(p),p.name);
+ img.onerror=()=>{img.hidden=true;if(!$('.missing-image',a))a.append(el('span','missing-image','Foto indisponível nesta visualização'))};if(!photo(p))img.hidden=true;
+ const overlay=el('span','view-overlay','Conhecer fragrância');overlay.append(iconEl('arrow'));a.append(img,overlay);media.append(a,favoriteButton(p));
+ if(productOffer(p)){const offer=productOffer(p);const deadline=new Date(offer.endsAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'});media.append(el('span','product-badge','Oferta até '+deadline));}else if(curated.has(p.id))media.append(el('span','product-badge','Seleção'));
+ const info=el('div','product-info'),name=el('h3');name.append(productLink(p,'',p.name));info.append(el('div','brand',p.brand||'Ana Essenci'),name);if(p.volume)info.append(el('p','volume',p.volume));info.append(priceBlock(p));
+ const actions=el('div','product-actions'),details=productLink(p,'text-link','Ver detalhes'),add=button('','add-mini',()=>addCart(p));add.innerHTML=icon('bag');add.setAttribute('aria-label','Adicionar '+p.name+' à sacola de consulta');actions.append(details,add);info.append(actions);c.append(media,info);return c;
 }
-function selectedProducts(){
-  if(filter==='kit')return KIT_IDS.map(getProduct).filter(Boolean);
-  return filter==='all'?P:P.filter(x=>x.category===filter)
+let filter=new URLSearchParams(location.search).get('categoria')||document.body.dataset.category||'all';
+if(!labels[filter])filter='all';
+let brand=document.body.dataset.brand||'all',kitGender=document.body.dataset.kitGender||'',sort='featured',query='',limit=page==='home'?8:16;
+function products(){
+ const full=catalog.length?catalog:P;const ids=filter==='kit'?kitIds:P.map(p=>p.id);const chosen=ids.map(lookup).filter(Boolean),seen=new Set(chosen.map(p=>p.id));const ordered=[...chosen,...full.filter(p=>!seen.has(p.id))];
+ let rows=ordered.filter(p=>(filter==='all'||p.category===filter)&&(brand==='all'||norm(p.brand)===norm(brand))&&(!kitGender||filter!=='kit'||p.kit_gender===kitGender||p.id.startsWith('kit-'+kitGender))&&(!query||norm([p.name,p.brand,p.line].join(' ')).includes(norm(query))));
+ if(sort==='name')rows.sort(byName);if(sort==='price')rows.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity)||byName(a,b));return rows;
 }
-function renderCollection(){const list=selectedProducts(),grid=$('#collection-grid');grid.replaceChildren(...list.slice(0,limit).map(buildCard));if(!list.length)grid.append(create('p','','Seleção em preparação.'));$('#collection-more').hidden=list.length<=limit;syncFavorites()}
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;limit=8;$$('[data-filter]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});renderCollection()}));
-$('#collection-more').addEventListener('click',()=>{limit+=8;renderCollection()});
-
-const drawer=$('#drawer'),drawerContent=$('#drawer-content'),drawerTitle=$('#drawer-title');let lastOpen=null,prevOverflow='';
-function resultsItem(p,removable=false){
- const row=create('div','drawer-result'),link=create('a','drawer-result');link.style.padding='0';link.style.border='0';link.href=productURL(p.id);
- const img=create('img');img.src=getProductImage(p);img.alt='';img.loading='lazy';img.addEventListener('error',()=>{img.hidden=true});const labels=create('div');labels.append(create('b','',p.name),create('span','',brandLabel(p.brand)));link.append(img,labels);row.append(link);
- if(removable){const remove=create('button','remove','Remover');remove.type='button';remove.setAttribute('aria-label','Remover '+p.name);remove.addEventListener('click',()=>toggleFavorite(p.id));row.append(remove)}return row;
+function refreshBanner(){
+ const banner=$('.collection-banner');if(!banner)return;banner.dataset.collection=filter;const scene=scenes[filter];const h=$('#collection-title');h.replaceChildren(document.createTextNode(scene[0]),el('br'),el('em','',scene[1]));
+ if(page==='catalog'&&brand!=='all'){h.replaceChildren(document.createTextNode(brand),el('br'),el('em','','Encontre sua fragrância.'))}
+ $('#collection-description').textContent=scene[2];
+ $('#collection-art').src=asset(MATERIAL+'olfato-'+scene[3]+'.webp');const imgs=$$('.collection-bottles img');imgs.forEach((im,i)=>{im.src=asset(ASSETS+scene[4][i]+'.webp');im.alt=P.find(p=>p.file===scene[4][i])?.name||''});
+ $$('.tabs button').forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
 }
-function normalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function anchor(text,href){const a=create('a','',text);a.href=href;return a}
-function renderDrawer(view){drawer.dataset.view=view;drawerContent.replaceChildren();drawerTitle.textContent={menu:'Explore',search:'Buscar perfumes',favorites:'Seus favoritos',cart:'Sua sacola'}[view];
- if(view==='menu'){const nav=create('nav','drawer-menu');[['Início','index.html'],['Catálogo completo','catalogo.html'],['Perfumes femininos','feminino.html'],['Perfumes masculinos','masculino.html'],['Unissex — em preparação','unissex.html'],['Kits e presentes','kits.html'],['Marcas','#marcas'],['Universo olfativo','#universo-olfativo'],['Como comprar','#como-comprar'],['Dúvidas frequentes','#duvidas'],['Atendimento','pages/contato.html']].forEach(([t,h])=>nav.append(anchor(t,h)));nav.addEventListener('click',()=>drawer.close());drawerContent.append(nav)}
- if(view==='search'){const input=create('input','drawer-search');input.type='search';input.placeholder='Nome, marca ou linha';input.setAttribute('aria-label','Pesquisar catálogo');const list=create('div');list.setAttribute('aria-live','polite');const render=()=>{const q=normalize(input.value.trim());const source=catalog.length?catalog:P;const found=q?source.filter(p=>normalize(p.name+' '+p.brand+' '+(p.line||'')).includes(q)):P;list.replaceChildren(create('p','drawer-note',q?found.length+' resultado(s)':'Fragrâncias em destaque'));list.append(...found.slice(0,24).map(p=>resultsItem(p)));if(found.length>24)list.append(anchor('Ver catálogo completo','catalogo.html'))};input.addEventListener('input',render);drawerContent.append(input,list);render();queueMicrotask(()=>input.focus())}
- if(view==='favorites'){const items=favorites().map(getProduct).filter(Boolean);if(!items.length)drawerContent.append(create('p','drawer-note','Você ainda não salvou fragrâncias. Toque no coração de um perfume para adicionar aos favoritos.'));else drawerContent.append(...items.map(p=>resultsItem(p,true)))}
- if(view==='cart'){drawerContent.append(create('p','drawer-note','A loja está em prévia. Compras e pagamentos serão liberados após a revisão do catálogo.'),anchor('Continuar explorando','catalogo.html'))}}
-$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{lastOpen=b;renderDrawer(b.dataset.open);prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';drawer.showModal();if(b.dataset.open==='search')$('.drawer-search',drawer)?.focus()}));
-$('[data-close]').addEventListener('click',()=>drawer.close());drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close()}});drawer.addEventListener('close',()=>{document.body.style.overflow=prevOverflow;lastOpen?.focus()});window.addEventListener('storage',syncFavorites);
-$('#newsletter').addEventListener('submit',e=>{e.preventDefault();$('#newsletter-status').textContent='O cadastro ainda está em preparação. Seu e-mail não foi armazenado.'});
-showProduct(0,true);renderCollection();
-if(!catalog.length){
- try{const response=await fetch('assets/data/catalog.local.json');if(!response.ok)throw Error('catalog');catalog=JSON.parse((await response.text()).replace(/^\uFEFF/,''));renderCollection();if(drawer.open&&drawer.dataset.view!=='search')renderDrawer(drawer.dataset.view)}catch{console.warn('Catálogo não carregado: exibição limitada à curadoria.')}
+function renderGallery(){
+ const grid=$('#gallery-grid');if(!grid)return;const list=products();$('#gallery-heading').textContent=page==='home'&&filter==='all'&&brand==='all'?'Seleção Ana Essenci':brand!=='all'?brand:labels[filter];$('#gallery-count').textContent=ready?list.length+' '+(list.length===1?'produto':'produtos')+' para consulta':'Carregando catálogo…';grid.replaceChildren(...list.slice(0,limit).map(buildCard));
+ if(!list.length)grid.append(el('p','empty',ready?'Nenhum perfume encontrado nesta seleção. Experimente outro filtro ou consulte pelo WhatsApp.':'Carregando fragrâncias…'));
+ $('#gallery-more').hidden=list.length<=limit;sync();
 }
+function refreshOffers(){const host=$('#active-offers');if(!host)return;const list=catalog.filter(p=>productOffer(p));host.hidden=!list.length;host.replaceChildren(...list.map(buildCard));sync()}
+const brandSelect=$('#brand-filter');if(brandSelect){brandSelect.value=brand;brandSelect.addEventListener('change',e=>{brand=e.target.value;limit=page==='home'?8:16;refreshBanner();renderGallery()})}
+$('#sort-filter')?.addEventListener('change',e=>{sort=e.target.value;renderGallery()});
+$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;kitGender='';limit=page==='home'?8:16;refreshBanner();renderGallery()}));
+$('#gallery-more')?.addEventListener('click',()=>{const old=limit;limit+=page==='home'?8:16;renderGallery();const card=$$('.product-card',$('#gallery-grid'))[old];card?.querySelector('a')?.focus({preventScroll:true})});
+const searchArea=$('.gallery-search');if(page==='catalog'&&searchArea)searchArea.hidden=false;
+$('#catalog-search')?.addEventListener('input',e=>{query=e.target.value;limit=16;renderGallery()});
+/* Product studio: isolated real photographs, theme, honest data, quantity and related fragrances. */
+const studioDialog=$('#studio-dialog'),dialogHost=$('[data-studio]',studioDialog),detailHost=$('[data-product-page]');let studioId='',studioSeq=[],studioReturn=null;
+function studioList(p){if(curated.has(p.id))return P.map(c=>lookup(c.id)).filter(Boolean);const same=catalog.filter(x=>x.id!==p.id&&x.brand===p.brand&&x.category===p.category).slice(0,9);return[p,...same,...P.map(x=>lookup(x.id)).filter(x=>x&&x.id!==p.id&&!same.some(y=>y.id===x.id))].slice(0,10)}
+function quantityControl(onChange,init=1){let q=init;const qty=el('div','qty');qty.setAttribute('role','group');qty.setAttribute('aria-label','Quantidade');const v=el('span','',q);v.setAttribute('aria-live','polite');const minus=button('−','',()=>change(-1)),plus=button('+','',()=>change(1));minus.setAttribute('aria-label','Diminuir quantidade');plus.setAttribute('aria-label','Aumentar quantidade');function change(d){q=Math.max(1,Math.min(99,q+d));v.textContent=q;minus.disabled=q===1;plus.disabled=q===99;onChange(q)}minus.disabled=q===1;qty.append(minus,v,plus);return qty}
+function renderStudio(host,id,dialog=false,scroll=false){
+ const p=lookup(id);if(!p){host.replaceChildren(el('p','empty',ready?'Fragrância não encontrada.':'Carregando fragrância…'));if(ready)host.append(link('Voltar ao catálogo',url('catalogo.html'),'btn secondary'));return false}
+ studioId=id;studioSeq=studioList(p);host.replaceChildren();
+ const top=el('div','studio-top'),back=button('','studio-back',()=>dialog?studioDialog.close():location.assign(url('catalogo.html')));back.append(iconEl('left'),document.createTextNode('Voltar às fragrâncias'));top.append(back,el('span','studio-category',labels[p.category]||'Perfumaria'));if(dialog){const close=button('','icon-button',()=>studioDialog.close());close.innerHTML=icon('x');close.setAttribute('aria-label','Fechar detalhes');top.append(close)}
+ const layout=el('div','studio-layout'),stage=el('div','studio-stage'),[tone,light]=colors(p);stage.style.setProperty('--tone',tone);stage.style.setProperty('--light',light);
+ const c=curated.get(id);stage.append(image(asset(MATERIAL+'olfato-'+(c?.material||(p.category==='feminino'?'floral':'amadeirado'))+'.webp'),'','studio-material'));
+ const photos=[...new Set([photo(p),...(p.images||[]).map(asset)].filter(Boolean))];const im=image(photos[0]||'',p.name,'studio-bottle'+(c?'':' original'));im.loading='eager';im.onerror=()=>{im.hidden=true;if(!$('.missing-image',stage))stage.append(el('span','missing-image','Foto indisponível nesta visualização'))};stage.append(im);
+ const sn=el('div','studio-nav');for(const dir of [-1,1]){const b=button('','',()=>{const index=studioSeq.findIndex(x=>x.id===studioId);selectStudio(host,studioSeq[(index+dir+studioSeq.length)%studioSeq.length].id,dialog)});b.innerHTML=icon(dir===-1?'left':'right');b.setAttribute('aria-label',dir===-1?'Fragrância anterior':'Próxima fragrância');sn.append(b)}stage.append(sn);
+ const strip=el('div','photo-strip');photos.forEach((src,i)=>{const b=button('','',()=>{im.hidden=false;$('.missing-image',stage)?.remove();im.src=src;im.classList.toggle('original',i!==0||!c);$$('button',strip).forEach(k=>k.setAttribute('aria-pressed',String(k===b)))});b.setAttribute('aria-label','Foto '+(i+1));b.setAttribute('aria-pressed',String(i===0));const t=image(src);t.onerror=()=>b.hidden=true;b.append(t);strip.append(b)});if(photos.length>1)stage.append(strip);
+ const info=el('div','studio-info');const name=el(dialog?'h2':'h1','',p.name);info.append(el('p','brand',p.brand||'Ana Essenci'),name);if(p.volume)info.append(el('p','volume',p.volume));info.append(priceBlock(p,'studio-price'));
+ if(productOffer(p)){const deadline=new Date(productOffer(p).endsAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});info.append(el('p','offer-deadline','Condição válida até '+deadline+', horário de Brasília, enquanto disponível.'))}if(p.description)info.append(el('p','studio-copy',p.description));else info.append(el('p','studio-copy','Escolha esta fragrância para você ou para presentear. Converse com a Ana Essenci para conhecer os detalhes, consultar o valor e confirmar a disponibilidade.'));
+ const notes=el('div','studio-notes'),actual=[['Saída',p.notes_top],['Corpo',p.notes_heart],['Fundo',p.notes_base]].filter(x=>x[1]&&(!Array.isArray(x[1])||x[1].length));if(actual.length){notes.append(el('h3','','Notas olfativas'));const row=el('div','notes-row');actual.forEach(([k,v])=>{const col=el('div');col.append(el('b','',k),el('p','',Array.isArray(v)?v.join(', '):v));row.append(col)});notes.append(row)}else if(p.family){notes.append(el('h3','','Família olfativa'),el('p','',p.family))}else notes.append(el('p','muted','Consulte as notas olfativas e o volume no atendimento.'));
+ info.append(notes);let quantity=1;const actions=el('div','studio-actions');actions.append(quantityControl(q=>quantity=q),button('Adicionar à sacola','btn dark',()=>addCart(p,quantity)),favoriteButton(p));info.append(actions,el('p','muted','A sacola gera uma consulta. O pedido é confirmado pelo atendimento antes do pagamento.'));
+ const local=el('div','studio-local');local.append(iconEl('map'),document.createTextNode('Entrega exclusivamente em Nerópolis — GO'));info.append(local);
+ const wa=external(link('Consultar este perfume pelo WhatsApp',contactUrl('Olá! Gostaria de consultar o preço e a disponibilidade de '+p.name+' ('+p.brand+') para entrega em Nerópolis.'),'studio-contact'));wa.prepend(image(asset('assets/images/icons/icon-whatsapp.svg')));info.append(wa);
+ layout.append(stage,info);const related=el('div','studio-related');related.append(el('h3','','Explore outras fragrâncias'));const rail=el('div','studio-rail');
+ studioSeq.forEach(q=>{const b=button('','',()=>selectStudio(host,q.id,dialog));b.setAttribute('aria-current',String(q.id===id));const ti=image(photo(q));ti.onerror=()=>ti.hidden=true;b.append(ti,el('span','',q.name));rail.append(b)});related.append(rail);host.append(top,layout,related);sync();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&im.animate)im.animate([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+ if(scroll){if(dialog)studioDialog.scrollTo({top:0});else window.scrollTo({top:0,behavior:'auto'})}
+ if(!dialog)document.title=p.name+' | Ana Essenci';return true;
+}
+function selectStudio(host,id,dialog){if(renderStudio(host,id,dialog,true)&&!dialog&&!window.AE_PREVIEW_MODE)history.replaceState(null,'',productUrl(id))}
+let priorOverflow='';
+function openStudio(id,opener){if(!renderStudio(dialogHost,id,true,true))return;studioReturn=opener;if(!studioDialog.open){priorOverflow=document.body.style.overflow;document.body.style.overflow='hidden';studioDialog.showModal()}$('.studio-back',dialogHost)?.focus()}
+studioDialog?.addEventListener('close',()=>{document.body.style.overflow=priorOverflow;if(studioReturn?.isConnected)studioReturn.focus()});
+/* Menu, search, favourites and quote cart. No order is sent until the customer opens WhatsApp. */
+const drawer=$('#drawer'),drawerContent=$('#drawer-content');let drawerReturn=null,drawerOverflow='',cityConfirmed=false;
+function openDrawer(view,trigger){drawerReturn=trigger;renderDrawer(view);if(!drawer.open){drawerOverflow=document.body.style.overflow;document.body.style.overflow='hidden';drawer.showModal()}if(view==='search')$('.drawer-search input',drawer)?.focus()}
+function resultRow(p,removable=false,cartItem=null){const row=el('div','drawer-result'),a=productLink(p),im=image(photo(p),p.name);im.onerror=()=>im.hidden=true;const text=el('div');text.append(el('b','',p.name),el('span','',p.brand||''));if(cartItem)text.append(el('span','',price(p)?money(price(p)):'Valor sob consulta'));a.append(im,text);row.append(a);
+ if(cartItem){const q=el('div','qty'),minus=button('−','',()=>updateCart(p.id,-1)),plus=button('+','',()=>updateCart(p.id,1));minus.setAttribute('aria-label','Diminuir quantidade');plus.setAttribute('aria-label','Aumentar quantidade');q.append(minus,el('span','',cartItem.quantity),plus);row.append(q,button('Remover','remove',()=>removeCart(p.id)))}
+ else if(removable)row.append(button('Remover','remove',()=>toggleFav(p.id)));return row;
+}
+function renderDrawer(view){drawer.dataset.view=view;drawerContent.replaceChildren();$('#drawer-title').textContent={menu:'Explore',search:'Buscar perfumes',favorites:'Seus favoritos',cart:'Sua sacola'}[view]||'Ana Essenci';
+ if(view==='menu'){const menu=el('nav','drawer-menu');[['Início','index.html'],['Catálogo completo','catalogo.html'],['Perfumes femininos','feminino.html'],['Perfumes masculinos','masculino.html'],['Kits e presentes','kits.html'],['Ofertas','index.html#ofertas'],['Marcas','index.html#marcas'],['Como comprar','pages/como-comprar.html'],['Entrega local','pages/politica-entrega.html'],['Atendimento','pages/contato.html']].forEach(([t,u])=>{const a=link(t,url(u));a.append(iconEl('arrow'));menu.append(a)});drawerContent.append(menu);return}
+ if(view==='search'){const field=el('div','drawer-search');field.append(iconEl('search'));const input=el('input');input.type='search';input.placeholder='Nome, marca ou linha';input.setAttribute('aria-label','Pesquisar catálogo');field.append(input);const results=el('div');results.setAttribute('aria-live','polite');const search=()=>{const q=norm(input.value.trim());const found=q?(catalog.length?catalog:P).filter(p=>norm([p.name,p.brand,p.line].join(' ')).includes(q)):P.map(p=>lookup(p.id));results.replaceChildren(el('p','drawer-note',q?found.length+' resultado(s)':'Fragrâncias da nossa seleção'));results.append(...found.slice(0,28).map(p=>resultRow(p)));if(found.length>28)results.append(link('Ver catálogo completo',url('catalogo.html'),'text-link'))};input.addEventListener('input',search);drawerContent.append(field,results);search();return}
+ if(view==='favorites'){const found=favs().map(lookup).filter(Boolean);if(!found.length)drawerContent.append(el('p','drawer-note','Salve os perfumes que você gostou tocando no coração.'),link('Explorar perfumes',url('catalogo.html'),'btn secondary'));else drawerContent.append(...found.map(p=>resultRow(p,true)));return}
+ if(view==='cart'){const rows=cart();if(!rows.length){drawerContent.append(el('p','drawer-note','Sua sacola está vazia. Escolha seus perfumes para receber uma consulta de valores e disponibilidade.'),link('Escolher perfumes',url('catalogo.html'),'btn secondary'));return}
+ drawerContent.append(el('p','drawer-note','Sua seleção será enviada ao atendimento para confirmação. Nenhuma cobrança acontece por aqui.'));
+ rows.forEach(x=>drawerContent.append(resultRow(lookup(x.id)||x,false,x)));
+ const area=el('div','cart-submit'),known=rows.map(x=>{const p=lookup(x.id);return p?price(p):null});const total=el('div','cart-total');total.append(el('span','','Valores'),el('span','',known.every(Boolean)?money(known.reduce((sum,v,i)=>sum+v*rows[i].quantity,0)):'A confirmar'));area.append(total);
+ const label=el('label','city-check'),check=el('input');check.type='checkbox';check.checked=cityConfirmed;label.append(check,el('span','','Confirmo que a entrega será em Nerópolis, Goiás.'));area.append(label);
+ const send=button('Consultar pedido pelo WhatsApp','btn dark',()=>{if(!cityConfirmed)return;const lines=cart().map(r=>{const p=lookup(r.id)||r;return '• '+r.quantity+' × '+p.name+' ('+p.brand+')'});const msg='Olá, Ana Essenci! Gostaria de consultar preço e disponibilidade dos seguintes produtos para entrega em Nerópolis, GO:\n\n'+lines.join('\n')+'\n\nPodem me informar o valor total e combinar o prazo da entrega?';window.open(contactUrl(msg),'_blank','noopener,noreferrer')});send.disabled=!cityConfirmed;check.addEventListener('change',()=>{cityConfirmed=check.checked;send.disabled=!cityConfirmed});area.append(send,el('p','muted','Seu pedido só será confirmado pelo WhatsApp. Pagamento por Pix via link Mercado Pago, após confirmação.'));drawerContent.append(area);}
+}
+$$('[data-drawer]').forEach(b=>b.addEventListener('click',()=>openDrawer(b.dataset.drawer,b)));
+$('[data-close-drawer]')?.addEventListener('click',()=>drawer.close());
+drawer?.addEventListener('click',e=>{if(e.target===drawer){const rect=drawer.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right)drawer.close()}});
+drawer?.addEventListener('close',()=>{document.body.style.overflow=drawerOverflow;if(drawerReturn?.isConnected)drawerReturn.focus()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-product-id]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const id=a.dataset.productId;if(!lookup(id))return;e.preventDefault();if(drawer.open){const trigger=drawerReturn;drawer.close();setTimeout(()=>openStudio(id,trigger),0)}else openStudio(id,a)});
+document.addEventListener('dragstart',e=>{if(e.target instanceof HTMLImageElement)e.preventDefault()});document.addEventListener('contextmenu',e=>{if(e.target instanceof HTMLImageElement)e.preventDefault()});
+window.addEventListener('storage',sync);
+async function boot(){
+ refreshBanner();renderGallery();sync();
+ if(!catalog.length){try{const r=await fetch(root+'assets/data/catalog.local.json');if(!r.ok)throw Error('catalog');const raw=JSON.parse((await r.text()).replace(/^\uFEFF/,''));catalog=Array.isArray(raw)?raw:[]}catch{catalog=P;console.warn('Catálogo local indisponível; seleção inicial mantida.')}} 
+ if(!window.AE_PREVIEW_CONFIG)try{const response=await fetch(root+'assets/data/offers-local.json');if(response.ok)config=await response.json()}catch{}
+ ready=true;renderGallery();refreshOffers();sync();if(detailHost)renderStudio(detailHost,new URLSearchParams(location.search).get('id'),false);if(drawer.open)renderDrawer(drawer.dataset.view);
+}
+boot();

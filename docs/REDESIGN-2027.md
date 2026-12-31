@@ -1,40 +1,23 @@
-# Ana Essenci — diagnóstico e reconstrução visual 2027
-
-**Estado:** primeira etapa, nova home em branch dedicada. O domínio e a branch main não são alterados. A versão de referência foi analisada a partir do vídeo de 53,3 s enviado pelo proprietário e comparada ao commit público eb0ff1eb1644cffe0b01149a4da626627f5e8b7c.
-
-## Diagnóstico profissional do vídeo
-- 0–12 s: contexto e esboço visual, não interface final.
-- 14–17 s: abertura com frasco e spray dourado muito luminoso; névoa, partículas pequenas em diferentes profundidades, logo pontual. Não é possível identificar a tecnologia pela gravação.
-- 18–21 s: campanha de Lily, cenário fotográfico imersivo, pétalas grandes em planos variados, frasco iluminado, tipografia editorial, texto e CTA sobre uma composição integrada.
-- 22–27 s: entrada numa coleção com título grande, fotografia editorial de ingredientes, cards com fundo particular, nome, volume, preço e estado de interação/“ver detalhes”. O produto ganha espaço como peça de campanha.
-- 28–32 s: Egeo recebe paleta e motivos gráficos próprios. A navegação mantém contexto da coleção ativa. Não se pode concluir que há filtros avançados ou checkout funcional pelo vídeo.
-- 33–42 s: detalhes em duas áreas, cena do perfume e informações comerciais, seleção visual de produtos via miniaturas, informação de notas/aromas, quantidade, preço e botão; transições de cor e máscaras entre fragrâncias. Não copiar a composição exata; criar tratamento reconhecivelmente próprio.
-- 43–53 s: coleções de outras categorias, campanhas táteis e rodapé tipográfico. A Ana Essenci vende perfumes e kits, portanto não deve importar categorias de cosméticos que não possui.
-
-## Comparação com a versão atual
-A Ana Essenci já possui abertura, dez perfumes reais, catálogo, filtros, páginas de produto, favoritos, sacola, marcas, famílias olfativas, kits, FAQ, newsletter e rodapé. O problema não é ausência de todas essas funções: é direção visual repetitiva, pouca diferença entre campanhas, abertura alta em que controles ficam perto/fora da dobra e cenas menos imersivas. O vídeo demonstra uma experiência editorial coesa com variação de cor, fotografias e interações de detalhe. Não mostra a versão móvel nem prova que a loja conceitual esteja operacional.
-
-## Novo conceito
-"Ateliê de Luz" — marfim, preto quente, champagne, materiais naturais e recortes reais. Evitar reproduzir a interface de terceiros. A home nova utiliza:
-- Logo desktop e monograma mobile oficiais; menu à esquerda no celular; navegação distinta desktop; busca, favoritos e sacola em diálogos nativos.
-- Abertura com Malbec primeiro, outras duas fragrâncias adjacentes, fundo arquitetônico real existente, materiais fotográficos, halo editorial e efeito luminoso silencioso de duração finita. O efeito é um estudo inicial de partículas, não uma simulação 3D de spray.
-- Navegação do protagonista por toque, setas e trilho de miniaturas, cenários em função da categoria. Sem rotação artificial de rótulos.
-- Galeria editorial com fundos por produto, cards funcionais, filtros feminino/masculino/presentes; catálogo existente, sem inventar ranking.
-- Campanhas femininas/masculinas assimétricas, ingredientes com cores próprias, presentes, marcas e utilidades comerciais.
-- Busca que consulta o catálogo local de 427 registros; favoritos compatíveis com a chave já usada na loja.
-- Compras ainda desativadas. Newsletter sem persistência/envio, vídeo oficial e avaliações em preparação, sem dados inventados.
-- Contatos e regras comerciais mantidos (Pix via Mercado Pago, serviço de entrega e WhatsApp). Nenhum Supabase novo.
-
-## Etapas seguintes
-1. Aprovação da home em mobile e desktop, QA visual real, melhorar enquadramento e precisão dos recortes.
-2. Abertura cinematográfica definitiva: estudar iluminação, névoa/spray e partículas com oclusão, acabamento realista. Testar em aparelhos modestos; não sacrificar legibilidade ou acesso. O estudo atual não reproduz a animação original.
-3. Redesign completo de catálogo, páginas por coleção/marca, detalhes temáticos individuais (notas cadastradas, galeria, miniaturas, relacionados): atualmente continuam usando as rotas e páginas existentes.
-4. Completar testes de teclado, leitor de tela, swipe, filtros, 320–1920 px, Safari/Android e desempenho. Revisar preços, disponibilidade, vídeo, avaliações e newsletter antes de liberar compras.
-
-## Arquivos
-- index.html (nova estrutura do zero)
-- assets/css/essenci-2027.css (novo sistema visual independente)
-- assets/js/essenci-2027.js (nova interação pública)
-- docs/REDESIGN-2027.md (este diagnóstico)
-
-Não alterar o catálogo, fotos, IDs, administração, CNAME ou hospedagem. A branch pode ser revisada sem afetar a main.
+# Ana Essenci — reconstrução comercial local 2027
+## Direção aprovada
+Exposição direta, sem abertura animada, inspirada nos padrões de apresentação vistos no vídeo enviado pelo proprietário (22–53 s): catálogo com materiais temáticos, fundos individuais, cards com foco nos frascos, apresentação imersiva, miniaturas e troca de perfume. A interface é uma composição própria em marfim, champagne e cacau. A arte gourmand foi criada para a Ana Essenci; recortes, fotografias, logos, cenas e ícones originais do repositório foram reaproveitados. Não foram reproduzidos layout nem assets de terceiros.
+## Operação comercial
+- Exclusivamente Nerópolis, GO. Entrega em mãos gratuita quando combinada nessa modalidade; demais condições são confirmadas. Nenhuma entrega nacional, frete nacional ou prazo antigo anunciado.
+- Sacola de **consulta**, com quantidades, remoção, persistência local e mensagem WhatsApp preenchida. Confirmar entrega na cidade antes de abrir a conversa. Nenhum checkout, pagamento ou pedido automático. Pagamento Pix via link Mercado Pago somente após confirmação.
+- Os 427 registros do Git foram preservados, sem Supabase. Todos estavam pendentes, não publicados, indisponíveis e sem preço. A vitrine de aprovação mostra os produtos para consulta, sem afirmar disponibilidade. Antes de lançar a loja, o proprietário precisa confirmar quais pode fornecer e revisar valores/estoque. Não alterar o arquivo de catálogo só para simular uma venda.
+- Favoritos e sacola usam as mesmas chaves de localStorage da versão anterior.
+- Oferta consultiva: texto de desejo, utilidade e chamada para consultar condições de hoje. Não incluir contagem regressiva, desconto, avaliação ou escassez falsos.
+- Para uma oferta real, editar `assets/data/offers-local.json`. Exemplo de estrutura (valores de exemplo não são preços reais; **não ativar sem validação**):
+  ```json
+  {"offerProducts":[{"productId":"ID_REAL_DO_CATALOGO","enabled":false,"originalPrice":199.90,"price":179.90,"startsAt":"2027-01-01T00:00:00-03:00","endsAt":"2027-01-07T23:59:00-03:00"}]}
+  ```
+  O código exibe uma oferta somente se o produto real estiver aprovado, publicado e disponível, se os valores forem positivos e reduzidos, e se o momento atual estiver no intervalo. A data final é exibida de acordo com a data/hora de Brasília. Para qualquer valor regular, revisar o catálogo.
+- Newsletter: solicitação voluntária de novidades via WhatsApp; não armazena e-mails. Avaliações: convite para enviar experiências reais; publicar somente avaliações autorizadas. Tutorial de compra em texto e área destinada ao vídeo real.
+## Arquitetura
+- Home, catálogo, categorias, kits, marcas e página de produto no mesmo sistema visual. Rotas institucionais preservadas e adaptadas à entrega local.
+- `assets/css/essenci-2027.css`, `assets/js/essenci-2027.js`, `assets/data/offers-local.json`, `assets/images/cenarios/campanha-gourmand.webp`.
+- Favicon, logos desktop e mobile, foto real, filtros de marca/categoria, busca, ordenação, modal, páginas individuais, menu à esquerda, WhatsApp flutuante e ícone oficial Pix.
+- Interface adaptativa para celular/PC. Preferência de movimento reduzido respeitada; sem áudio, sem abertura, sem dependência de animação pesada.
+- Catálogo e fotos permanecem no Git. A prévia HTML autônoma inclui imagens locais disponíveis e consulta fotos restantes por URL do site; a branch usa os caminhos do Git.
+## Antes de lançar
+Aprovar aparência em navegador real, conferir valores/volume/notas/disponibilidade, confirmar termos comerciais e políticas com profissional habilitado, adicionar vídeo real e avaliações autorizadas. A branch de reconstrução é uma prévia, com noindex. O domínio e a main permanecem intocados.
